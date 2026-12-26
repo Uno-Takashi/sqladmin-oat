@@ -23,5 +23,7 @@ def test_every_page_answers(example, path):
 def test_a_user_without_rights_sees_less(example):
     client = TestClient(build_app())
     client.post("/admin/login", data={"username": "editor", "password": "admin"})
-    assert "/admin/users/list" not in client.get("/admin/").text
+    menus = [user.get("/admin/").text for user in (example, client)]
+    assert ["/admin/author/list" in menu for menu in menus] == [True, True]
+    assert ["/admin/user/list" in menu for menu in menus] == [True, False]
     assert client.get("/admin/book/create").status_code == 403

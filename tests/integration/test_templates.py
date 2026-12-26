@@ -38,6 +38,20 @@ def test_the_theme_only_replaces_the_frame_of_a_page():
     assert sorted(replaced) == sorted(OWN)
 
 
+def test_the_order_of_the_stylesheets(client):
+    """The files of the widgets and icons are in no layer, so the last one decides."""
+    page = client.get("/admin/book/list").text
+    names = re.findall(r'<link rel="stylesheet" href="[^"]*/([\w.-]+?)(?:\.min)?\.css', page)
+    for first, last in [
+        ("tabler-icons", "icons"),
+        ("fontawesome-all", "icons"),
+        ("select2", "widgets-compat"),
+        ("flatpickr", "widgets-compat"),
+        ("main", "sqladmin-widgets"),
+    ]:
+        assert names.index(first) < names.index(last)
+
+
 def test_the_stylesheets_of_sqladmin_are_known():
     """The theme writes this list itself. A new stylesheet has to be looked at."""
     base = (CORE / "base.html").read_text(encoding="utf-8")

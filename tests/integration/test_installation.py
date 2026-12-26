@@ -134,7 +134,7 @@ def test_the_original_of_a_template_has_the_theme(make_admin, options, project, 
     )
     page = TestClient(OatTheme().install(make_admin(**options)).app).get("/admin/book/list").text
     assert "Before the title" in page
-    assert STYLESHEET in page
+    assert 'class="skip-link"' in page
 
 
 def test_a_static_file_of_the_project_wins(make_admin, options, project):

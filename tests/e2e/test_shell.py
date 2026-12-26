@@ -26,9 +26,13 @@ def test_colour_scheme_is_remembered(goto):
 def test_the_page_is_dark_from_the_first_paint(goto):
     page = goto()
     page.emulate_media(color_scheme="dark")
-    page.reload(wait_until="commit")
-    page.wait_for_selector("body", state="attached")
-    assert page.locator("html").get_attribute("data-bs-theme") == "dark"
+    page.add_init_script("""new MutationObserver((_, observer) => {
+        if (!document.body) return;
+        window.schemeOfTheFirstPaint = document.documentElement.dataset.bsTheme;
+        observer.disconnect();
+    }).observe(document, { childList: true, subtree: true });""")
+    page.reload()
+    assert page.evaluate("window.schemeOfTheFirstPaint") == "dark"
 
 
 def test_the_colour_scheme_changes_in_a_browser_that_stores_nothing(goto):
