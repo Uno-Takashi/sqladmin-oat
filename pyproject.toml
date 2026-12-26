@@ -91,7 +91,7 @@ include = [
     "/example",
     "/frontend/*.mjs",
     "/frontend/*.txt",
-    "/frontend/package*.json",
+    "/frontend/*.json",
     "/docs",
     "/specs",
     "/.specify/memory/constitution.md",

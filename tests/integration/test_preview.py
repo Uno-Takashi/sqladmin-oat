@@ -34,6 +34,13 @@ def test_every_address_leads_to_a_file(preview):
     assert broken == set()
 
 
+def test_a_language_without_pages_needs_a_server(preview):
+    html = (preview / "en/admin/book/list/index.html").read_text(encoding="utf-8")
+    addresses = dict(re.findall(r'lang="(\w+)"[^>]*? href="([^"]*)"', html))
+    assert addresses["de"].endswith("/de/admin/book/list/index.html")
+    assert addresses["fr"] == "#static-preview"
+
+
 def test_the_preview_does_not_replace_other_files(tmp_path):
     (tmp_path / "work.txt").write_text("mine", encoding="utf-8")
     script = Path(__file__).parents[2] / "scripts/build_preview.py"

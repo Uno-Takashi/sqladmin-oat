@@ -77,7 +77,7 @@ Build after a change of a version in `frontend/package.json`, of `icons.txt` (ic
 hand and compile them:
 
 ```bash
-uv run pybabel compile -d src/sqladmin_oat/translations -D theme -l de
+uv run pybabel compile -d src/sqladmin_oat/translations -D theme
 ```
 
 A test names every text without a translation, and fails when a compiled file is out of date.

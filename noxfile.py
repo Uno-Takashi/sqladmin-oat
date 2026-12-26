@@ -59,8 +59,8 @@ def package(session: nox.Session) -> None:
     session.run("python", str(script))
 
 
-@nox.session
+@nox.session(venv_backend="none")
 def lint(session: nox.Session) -> None:
-    session.install("ruff")
+    """With the version of ruff in `uv.lock`, as in CI."""
     session.run("ruff", "check", ".")
     session.run("ruff", "format", "--check", ".")

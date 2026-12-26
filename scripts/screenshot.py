@@ -15,7 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import uvicorn
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import ConsoleMessage, Page, Response, sync_playwright
 from states import ON_MOBILE, STATES
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "example"))
@@ -87,6 +87,15 @@ def serve(themed: bool = True) -> str:
     return f"http://127.0.0.1:{server.servers[0].sockets[0].getsockname()[1]}"
 
 
+def is_problem(message: ConsoleMessage) -> bool:
+    # Some states are pages that answer with an error on purpose.
+    return message.type == "error" and "Failed to load resource" not in message.text
+
+
+def is_missing(answer: Response) -> bool:
+    return answer.status >= 400 and answer.request.resource_type != "document"
+
+
 def run_part(variant: str, part: int, out: Path, only: set[str], axe: bool, theme: str, engine: str) -> None:
     scheme, _, device = variant.partition("-")
     base = serve(themed=theme == "oat")
@@ -103,7 +112,8 @@ def run_part(variant: str, part: int, out: Path, only: set[str], axe: bool, them
             reduced_motion="reduce",
         )
         page.set_default_timeout(20000 if engine == "firefox" else 6000)
-        page.on("console", lambda message: message.type == "error" and problems.append(f"{page.url}: {message.text}"))
+        page.on("console", lambda message: is_problem(message) and problems.append(f"{page.url}: {message.text}"))
+        page.on("response", lambda answer: is_missing(answer) and problems.append(f"{answer.status} {answer.url}"))
         page.on("pageerror", lambda error: problems.append(f"{page.url}: {error}"))
 
         names = [name for name in STATES if name in ON_MOBILE or not device]

@@ -84,7 +84,7 @@ class Book(Base):
     summary: Mapped[str | None] = mapped_column(Text)
     author_id: Mapped[int] = mapped_column(ForeignKey("author.id"))
     author: Mapped[Author] = relationship(back_populates="books")
-    tags: Mapped[list[Tag]] = relationship(secondary=book_tag)
+    tags: Mapped[list[Tag]] = relationship(secondary=book_tag, order_by="Tag.id")
 
     def __str__(self) -> str:
         return self.title
