@@ -4,11 +4,12 @@ import re
 from pathlib import Path
 
 import pytest
+from class_coverage import uncovered
 
 import sqladmin_oat
 
 CSS = Path(sqladmin_oat.__file__).parent / "statics/sqladmin_oat/css"
-SHARED = ["tabler-compat.css", "sqladmin-compat.css"]
+SHARED = ["tabler-compat.css", "widgets-compat.css", "sqladmin-compat.css", "sqladmin-widgets.css"]
 
 
 def read(name: str) -> str:
@@ -48,3 +49,7 @@ def test_a_class_name_is_in_one_of_the_two_files():
         return set(re.findall(r"^\s{2}\.([\w-]+) \{", read(name), re.M))
 
     assert names("tabler-compat.css") & names("sqladmin-compat.css") == set()
+
+
+def test_every_class_name_of_sqladmin_has_a_style():
+    assert uncovered() == []
