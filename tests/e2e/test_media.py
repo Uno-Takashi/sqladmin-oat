@@ -28,6 +28,7 @@ def test_a_dark_page_is_light_on_paper(goto):
     page.reload()
     light = page.evaluate(colours)
     page.evaluate("dispatchEvent(new CustomEvent('sqladmin-theme:color-scheme', { detail: 'dark' }))")
+    page.reload()
     page.emulate_media(media="print")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert page.evaluate(colours) == light

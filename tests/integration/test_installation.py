@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from jinja2 import ChoiceLoader, DictLoader
 from sqladmin import Admin, BaseView, expose
 from sqladmin.authorization import AuthorizationBackend
 from starlette.applications import Starlette
@@ -75,6 +76,28 @@ def test_a_subclass_of_admin(make_admin):
     admin = OatTheme().install(make_admin(kind=OwnAdmin))
     assert admin.templates.env.globals["own"] == "own value"
     assert STYLESHEET in TestClient(admin.app).get("/admin/").text
+
+
+def test_a_subclass_of_admin_with_another_loader(make_admin):
+    class OwnAdmin(Admin):
+        def init_templating_engine(self):
+            templates = super().init_templating_engine()
+            own = DictLoader({"sqladmin/index.html": "Only this"})
+            templates.env.loader = ChoiceLoader([own, templates.env.loader])
+            return templates
+
+    client = TestClient(OatTheme().install(make_admin(kind=OwnAdmin)).app)
+    assert client.get("/admin/").text == "Only this"
+    page = client.get("/admin/book/list").text
+    assert STYLESHEET in page
+    assert "tabler.min.css" not in page
+
+
+def test_an_admin_without_the_templates_of_sqladmin(make_admin):
+    admin = make_admin()
+    admin.templates.env.loader = DictLoader({})
+    with pytest.raises(ThemeError, match="templates of sqladmin"):
+        OatTheme().install(admin)
 
 
 def test_views_can_be_added_before_and_after(make_admin):

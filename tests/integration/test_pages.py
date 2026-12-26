@@ -1,10 +1,12 @@
 """The parts of a page that the theme writes itself: frame, menu, login and errors."""
 
 import re
+from importlib.resources import files
 
 import pytest
-from sqladmin import BaseView, expose
+from sqladmin import BaseView, ModelView, expose
 from sqladmin.i18n import I18nConfig
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from starlette.testclient import TestClient
 
 from sqladmin_oat import OatTheme
@@ -43,6 +45,38 @@ def test_title_and_subtitle_of_an_own_page(make_admin):
     page = TestClient(admin.app).get("/admin/report").text
     assert headings(page) == ["A report"]
     assert "About &lt;books&gt;" in page
+
+
+def test_title_of_an_own_page_of_a_model(make_admin):
+    class Base(DeclarativeBase):
+        pass
+
+    class Tag(Base):
+        __tablename__ = "tag"
+        id: Mapped[int] = mapped_column(primary_key=True)
+
+    class TagAdmin(ModelView, model=Tag):
+        @expose("/report/{pk}")
+        async def report(self, request):
+            context = {"model_view": self, "title": "A report"}
+            return await self.templates.TemplateResponse(request, "sqladmin/index.html", context)
+
+    admin = OatTheme().install(make_admin())
+    admin.add_view(TagAdmin)
+    page = TestClient(admin.app).get("/admin/tag/report/1").text
+    assert headings(page) == ["A report"]
+    assert 'class="breadcrumb"' not in page
+
+
+@pytest.mark.parametrize(("path", "heading"), [("create", "New Book"), ("edit/1", "Edit Book")])
+def test_the_heading_of_a_copied_page(make_admin, tmp_path, path, heading):
+    """A project may have complete copies of the templates of sqladmin."""
+    (tmp_path / "sqladmin").mkdir()
+    for name in ("create.html", "edit.html"):
+        copy = files("sqladmin").joinpath("templates/sqladmin", name).read_text(encoding="utf-8")
+        (tmp_path / "sqladmin" / name).write_text(copy, encoding="utf-8")
+    client = TestClient(OatTheme().install(make_admin(templates_dir=str(tmp_path))).app)
+    assert headings(client.get(f"/admin/book/{path}").text) == [heading]
 
 
 def test_the_open_page_is_marked_in_the_menu(client):
