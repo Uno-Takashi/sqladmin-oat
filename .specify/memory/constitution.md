@@ -40,12 +40,12 @@ Every public name is in `contracts/public-api.md` and in the documentation. Limi
 
 - Work happens in the Dev Container. Specifications live in `specs/` (Spec Kit).
 - One pull request has one topic, with screenshots when the look changes. It is merged when its checks have passed.
-- Gates: `ruff check`, `ruff format --check`, the tests, the asset build check, and the browser tests in Chromium.
-  Firefox and WebKit run before a change of styles or scripts is merged.
+- Gates: `ruff check`, `ruff format --check`, the tests, the asset build check, and the browser tests in Chromium, Firefox
+  and WebKit.
 
 ## Governance
 
 This constitution takes precedence over other conventions in the repository. Amendments are made in this file with a
 version bump (major: a principle is removed or redefined; minor: one is added; patch: wording).
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-26
+**Version**: 1.0.1 | **Ratified**: 2026-12-26 | **Last Amended**: 2026-12-27
