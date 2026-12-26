@@ -1,0 +1,14 @@
+{% extends "sqladmin_core/base.html" %}
+{% block head_css %}
+{# Tabler's stylesheet is left out. The first group is in cascade layers, from weak to strong. #}
+<link rel="stylesheet" href="{{ theme_url('css/vendor/oat.min.css') }}">
+<link rel="stylesheet" href="{{ theme_url('css/tokens.css') }}">
+{# These are in no layer, so the last one wins. #}
+<link rel="stylesheet" href="{{ url_for('admin:statics', path='css/tabler-icons.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin:statics', path='css/fontawesome-all.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin:statics', path='css/select2.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin:statics', path='css/flatpickr.min.css') }}">
+<link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
+<link rel="stylesheet" href="{{ theme_url('css/icons.css') }}">
+{% if theme_config.css %}<style>{{ theme_config.css }}</style>{% endif %}
+{% endblock %}
