@@ -28,8 +28,8 @@ def test_a_dark_page_is_light_on_paper(goto):
     page.reload()
     light = page.evaluate(colours)
     page.evaluate("dispatchEvent(new CustomEvent('sqladmin-theme:color-scheme', { detail: 'dark' }))")
+    page.wait_for_function("document.getAnimations().length === 0")
     page.emulate_media(media="print")
-    page.wait_for_function("matchMedia('print').matches")
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert page.evaluate(colours) == light
     page.evaluate("dispatchEvent(new Event('afterprint'))")
