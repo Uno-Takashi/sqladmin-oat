@@ -37,8 +37,8 @@ the same password, may only do a part of it.
 The browser tests go through every state of the screenshots, light and dark, on a wide window and on a phone, and check
 each with axe. A test fails when a page reports an error in the console.
 
-**CI runs Chromium only.** Run Firefox and WebKit before a change of styles, scripts or templates is merged. No more than
-four browsers at a time: with more, pages time out.
+CI runs them in all three browsers. On your computer, start no more than four browsers at a time: with more, pages time
+out.
 
 CI also looks for keys and tokens in the whole history with [gitleaks](https://github.com/gitleaks/gitleaks). To check
 before a push, run it outside the container:
@@ -118,7 +118,7 @@ On GitHub, only the branch `main` may use the environment `pypi`. For trials, do
 
 1. Every pull request adds what users notice to `CHANGELOG.md`, under `## Unreleased`. This text becomes the notes of the
    release.
-2. Run `uv run nox -s e2e lowest package` in the container. CI has only Chromium.
+2. Run `uv run nox -s tests lowest` in the container. CI has only the first and the last version of Python.
 3. When CI on `main` has passed, open *Actions*, *Release*, *Run workflow* on GitHub, and choose the next version:
 
    | Choice | 1.2.3 becomes | For |
