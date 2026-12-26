@@ -38,6 +38,7 @@ classifiers = [
 ]
 
 [project.urls]
+Preview = "https://uno-takashi.github.io/sqladmin-oat/"
 Documentation = "https://github.com/Uno-Takashi/sqladmin-oat/tree/main/docs"
 Changelog = "https://github.com/Uno-Takashi/sqladmin-oat/blob/main/CHANGELOG.md"
 Source = "https://github.com/Uno-Takashi/sqladmin-oat"
