@@ -50,6 +50,8 @@ jobs:
         run: npm --prefix frontend run check
       - name: The first and the last version of Python
         run: uv run nox -s tests-3.10 tests-3.14
+      - name: The wheel in an empty project
+        run: uv run nox -s package
 
   browser:
     name: Browser
