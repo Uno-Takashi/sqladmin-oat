@@ -61,8 +61,9 @@ COVERED = """() => {
 
 
 SURFACES = (
-    "body, #sidebar, #sidebar > nav, .card, .modal-content, .dropdown-menu, .form-control, .form-select, .select2-selection, "
-    ".select2-dropdown, .flatpickr-calendar, .tox-editor-header, .ck-toolbar, .ck-editor__editable, .note-editable"
+    "body, #sidebar, #sidebar > nav, .card, .modal-content, .dropdown-menu, .form-control, .form-select, "
+    ".select2-selection, .select2-dropdown, .flatpickr-calendar, .tox-editor-header, "
+    ".ck-toolbar, .ck-editor__editable, .note-editable"
 )
 # How bright they are, from 0 (black) to 1 (white). A surface that one can see through has no colour of its own.
 BRIGHTNESS = """(selector) => {
