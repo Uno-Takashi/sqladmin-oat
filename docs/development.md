@@ -22,6 +22,17 @@ Open http://localhost:8000/admin/ and sign in as `admin` with the password `admi
 `people.py` has users and groups with their permissions, and `gallery.py` every field and editor. The user `editor`, with
 the same password, may only do a part of it.
 
+## A preview without a server
+
+```bash
+uv run python scripts/build_preview.py build/preview
+python -m http.server --directory build/preview
+```
+
+Open http://localhost:8000/. It has the pages of the example in every language of sqladmin. The first
+three objects of each list have pages (`--objects`). Saving, running actions and searching a list need a server. CI
+publishes the same folder on [GitHub Pages](https://uno-takashi.github.io/sqladmin-oat/) after each change of `main`.
+
 ## Tests
 
 | Command | |
