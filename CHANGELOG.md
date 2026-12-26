@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - A page on paper is as wide as the paper: the empty column of the menu had squeezed it. Icons are printed, and a dark page is
   printed in the light colours
 - With the contrast themes of Windows, icons, switches and the focus of a field can be seen
+- An own subclass of `Admin` that puts its loader for templates around that of sqladmin has the theme too. An admin without the
+  templates of sqladmin is a `ThemeError`
+- The page to edit a record is no longer called "New ..." when a project has a copy of `edit.html`, and an own page of a
+  `ModelView` keeps its title
 
 ## 1.0.0 (2026-12-26)
 

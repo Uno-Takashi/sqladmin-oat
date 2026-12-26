@@ -15,19 +15,30 @@ from sqladmin.application import BaseAdmin
 from starlette.requests import Request
 from starlette.staticfiles import StaticFiles
 
+from .domain.errors import ThemeError
+
 CORE = "sqladmin"
 
 
 def add_templates(admin: BaseAdmin, package: str) -> None:
     """Later changes of `admin.templates` stay possible: the environment is the same object."""
     env = admin.templates.env
-    loaders = list(getattr(env.loader, "loaders", [env.loader]))
-    position = next((index for index, loader in enumerate(loaders) if _is_of_core(loader)), len(loaders))
+    loaders = _flat(env.loader)
+    position = next((index for index, loader in enumerate(loaders) if _is_of_core(loader)), None)
+    if position is None:
+        raise ThemeError("This admin does not load the templates of sqladmin, so the theme has no place before them.")
     loaders[position:position] = _loaders(package)
     env.loader = ChoiceLoader(loaders)
 
 
-def _is_of_core(loader: BaseLoader | None) -> bool:
+def _flat(loader: BaseLoader | None) -> list[BaseLoader]:
+    """An own `Admin` may have put the loaders of sqladmin into another choice."""
+    if isinstance(loader, ChoiceLoader):
+        return [part for inner in loader.loaders for part in _flat(inner)]
+    return [loader] if loader else []
+
+
+def _is_of_core(loader: BaseLoader) -> bool:
     if isinstance(loader, PrefixLoader):
         return any(_is_of_core(part) for part in loader.mapping.values())
     return isinstance(loader, PackageLoader) and loader.package_name == CORE
