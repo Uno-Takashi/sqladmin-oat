@@ -2,6 +2,7 @@
 
 import re
 
+import pytest
 from playwright.sync_api import expect
 
 
@@ -28,6 +29,47 @@ def test_the_page_is_dark_from_the_first_paint(goto):
     page.reload(wait_until="commit")
     page.wait_for_selector("body", state="attached")
     assert page.locator("html").get_attribute("data-bs-theme") == "dark"
+
+
+def test_the_colour_scheme_changes_in_a_browser_that_stores_nothing(goto):
+    page = goto()
+    page.emulate_media(color_scheme="light")
+    page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('refused'); }; }")
+    page.get_by_role("button", name="Colour scheme").click()
+    page.get_by_role("button", name="Dark").click()
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    expect(page.get_by_role("button", name="Dark")).to_have_attribute("aria-pressed", "true")
+
+
+def test_the_colour_scheme_of_another_window(goto):
+    page = goto()
+    page.emulate_media(color_scheme="light")
+    other = page.context.new_page()
+    other.goto(page.url)
+    other.get_by_role("button", name="Colour scheme").click()
+    other.get_by_role("button", name="Dark").click()
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    page.get_by_role("button", name="Colour scheme").click()
+    expect(page.get_by_role("button", name="Dark")).to_have_attribute("aria-pressed", "true")
+    expect(page.get_by_role("button", name="System")).to_have_attribute("aria-pressed", "false")
+
+
+def test_a_page_from_the_cache_of_the_browser_has_the_new_state(goto):
+    page = goto()
+    page.emulate_media(color_scheme="light")
+    # What the other pages have stored since. A page in the cache gets no event for it.
+    page.evaluate("""() => {
+        localStorage.setItem('sqladmin-theme.color-scheme', 'dark');
+        localStorage.setItem('sqladmin-theme.sidebar', 'closed');
+        localStorage.setItem(`sqladmin:menu:${document.querySelector('[data-menu]').dataset.menu}`, '["People"]');
+        dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    }""")
+    expect(page.locator("html")).to_have_attribute("data-bs-theme", "dark")
+    toggle = page.get_by_role("button", name="Toggle navigation")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.click()
+    expect(page.locator("#sidebar").get_by_role("link", name="Authors")).to_be_in_viewport()
 
 
 def test_sidebar_is_remembered(goto):
@@ -60,6 +102,56 @@ def test_sidebar_is_a_drawer_on_phones(goto):
     toggle.click()
     link.click()
     expect(page).to_have_url(re.compile("/book/list$"))
+
+
+@pytest.fixture
+def phone(goto):
+    """A page on a phone, with its button for the menu and a link in the menu."""
+    page = goto()
+    page.set_viewport_size({"width": 390, "height": 800})
+    page.emulate_media(reduced_motion="no-preference")
+    page.reload()
+    return page, page.get_by_role("button", name="Toggle navigation"), page.locator("#sidebar a", has_text="Books")
+
+
+def test_the_drawer_takes_the_focus(phone):
+    page, toggle, _ = phone
+    toggle.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("#sidebar :focus")).to_have_count(1)
+
+
+def test_the_drawer_closes_by_a_click_beside_it(phone):
+    page, toggle, link = phone
+    page.set_viewport_size({"width": 1280, "height": 800})
+    toggle.click()
+    toggle.click()
+    page.set_viewport_size({"width": 390, "height": 800})
+    toggle.click()
+    expect(link).to_be_in_viewport()
+    page.mouse.click(380, 700)
+    expect(link).not_to_be_in_viewport()
+
+
+def test_the_drawer_closes_by_a_click_on_a_link(phone):
+    page, toggle, link = phone
+    # An answer without a page: the browser stays where it is.
+    page.route("**/book/list", lambda route: route.fulfill(status=204))
+    toggle.click()
+    link.click()
+    expect(link).not_to_be_in_viewport()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+
+def test_the_drawer_is_closed_after_turning_the_phone(phone):
+    page, toggle, link = phone
+    toggle.click()
+    expect(link).to_be_in_viewport()
+    page.set_viewport_size({"width": 800, "height": 390})
+    expect(link).to_be_in_viewport()
+    page.set_viewport_size({"width": 390, "height": 800})
+    expect(link).not_to_be_in_viewport()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
 
 
 def test_the_keyboard_can_skip_the_navigation(goto):
@@ -106,6 +198,16 @@ def test_open_categories_are_remembered(goto):
     page.wait_for_function("!Object.values(localStorage).some((value) => value.includes('People'))")
     page.reload()
     expect(link).to_be_hidden()
+
+
+def test_a_category_that_only_its_page_opens_is_not_remembered(goto):
+    page = goto()
+    for path in ("author/list", "author/details/1", "author/edit/1", "sample/list", "sample/details/1"):
+        page = goto(path)
+        expect(page.locator("#sidebar [aria-current=page]")).to_be_visible()
+    goto()
+    expect(page.locator("#sidebar details")).not_to_have_count(0)
+    expect(page.locator("#sidebar details[open]")).to_have_count(0)
 
 
 def test_sign_out(goto):
