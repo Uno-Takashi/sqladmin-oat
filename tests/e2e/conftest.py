@@ -4,6 +4,7 @@
 """
 
 import os
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -11,7 +12,7 @@ from collections.abc import Callable
 import pytest
 import uvicorn
 from app import build_app
-from playwright.sync_api import Browser, ConsoleMessage, Page, Response, expect, sync_playwright
+from playwright.sync_api import Browser, ConsoleMessage, Error, Page, Response, Route, expect, sync_playwright
 
 BROWSER = os.environ.get("E2E_BROWSER", "chromium")
 # Milliseconds. Several Firefoxes at once are slow.
@@ -56,9 +57,50 @@ def is_missing(answer: Response) -> bool:
     return answer.status >= 400 and answer.request.resource_type != "document"
 
 
+def load(route: Route) -> dict:
+    for _ in range(4):
+        try:
+            answer = route.fetch()
+            break
+        except Error as error:
+            failure = error
+    else:
+        raise failure
+    # The body is no longer compressed.
+    headers = {
+        name: value for name, value in answer.headers.items() if name not in ("content-encoding", "content-length")
+    }
+    return {"status": answer.status, "headers": headers, "body": answer.body()}
+
+
+@pytest.fixture(scope="session")
+def cdn_files() -> dict[str, dict]:
+    """The files of the editors, by address."""
+    return {}
+
+
 @pytest.fixture
-def watched(browser: Browser):
-    """A new page. Every error on it fails the test, and every file that does not load."""
+def cdn(watched: Page, cdn_files: dict[str, dict]):
+    """Loads each file of the editors once. Without its stylesheet an editor shows axe what it normally hides."""
+
+    def answer(route: Route) -> None:
+        url = route.request.url
+        if url not in cdn_files:
+            cdn_files[url] = load(route)
+        route.fulfill(**cdn_files[url])
+
+    watched.route(re.compile("^https://"), answer)
+    yield
+    watched.wait_for_load_state()
+    watched.unroute_all(behavior="ignoreErrors")
+
+
+@pytest.fixture
+def watched(browser: Browser, server: str):
+    """A new page. Every error on it fails the test, and every file that does not load.
+
+    It needs `server`, because the server has to be there until the page is closed.
+    """
     context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en", reduced_motion="reduce")
     page = context.new_page()
     problems: list[str] = []

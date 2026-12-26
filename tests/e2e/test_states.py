@@ -81,6 +81,8 @@ def test_state(request, watched, server, name, scheme, width):
     watched.set_viewport_size({"width": width, "height": 800})
     watched.emulate_media(color_scheme=scheme)
     path, act = STATES[name]
+    if name == "editors":
+        request.getfixturevalue("cdn")
     if name.startswith("login"):
         watched.goto(f"{server}/admin/{path}")
     else:
