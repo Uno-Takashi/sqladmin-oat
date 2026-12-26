@@ -1,0 +1,285 @@
+/* The class names of Tabler and Bootstrap that sqladmin uses and `tabler-compat.css` does not have. The same rules hold
+   here: only `--tblr-*` tokens, in the layer `compat`. Each name of a class is styled in one of the two files. */
+@layer compat {
+  /* ---- Buttons ---- */
+  :is(.btn-blue, .btn-green) {
+    --_text: var(--tblr-primary-fg);
+    --_line: transparent;
+    --_hover: color-mix(in srgb, var(--_fill), var(--tblr-body-bg) 20%);
+  }
+  .btn-blue {
+    --_fill: var(--tblr-primary);
+  }
+  .btn-green {
+    --_fill: var(--tblr-success);
+    --_text: var(--tblr-bg-surface);
+  }
+  .btn-outline-secondary {
+    --_text: var(--tblr-body-color);
+  }
+  .btn-group {
+    display: inline-flex;
+    gap: 0.5rem;
+  }
+
+  /* ---- Forms ---- */
+  textarea.form-control:not(.autoresize-textarea) {
+    min-block-size: 5rem;
+  }
+  select[multiple] {
+    background-image: none;
+  }
+  /* So that a wide table in a form scrolls */
+  fieldset.form-fieldset {
+    min-inline-size: 0;
+  }
+  .form-check-inline {
+    display: inline-flex;
+    margin-inline-end: 1rem;
+  }
+  .input-group > .invalid-feedback {
+    flex-basis: 100%;
+  }
+
+  /* ---- Surfaces and text ---- */
+  .bg-secondary {
+    color: var(--tblr-bg-surface);
+    background-color: var(--tblr-secondary);
+  }
+  .bg-secondary-lt {
+    background-color: var(--tblr-bg-surface-secondary);
+  }
+  .bg-success {
+    background-color: var(--tblr-success);
+  }
+  .bg-danger {
+    background-color: var(--tblr-danger);
+  }
+  .bg-blue {
+    background-color: var(--tblr-primary);
+  }
+  .text-bg-warning {
+    color: var(--tblr-bg-surface);
+    background-color: var(--tblr-warning);
+  }
+  .alert-primary {
+    --_tone: var(--tblr-link-color);
+  }
+  .text-dark {
+    color: var(--tblr-body-color);
+  }
+  .text-light {
+    color: var(--tblr-bg-surface);
+  }
+  .lead {
+    font-size: 0.875rem;
+  }
+
+  /* ---- Tables ---- */
+  .table-vcenter :is(th, td) {
+    vertical-align: middle;
+  }
+  .table-hover > tbody > tr:hover {
+    background-color: var(--tblr-table-hover-bg);
+  }
+
+  /* ---- Parts that Tabler's scripts open ---- */
+  ul.dropdown-menu {
+    list-style: none;
+
+    > li {
+      margin: 0;
+    }
+  }
+  .modal-content:has(> .btn-close) {
+    position: relative;
+
+    > .btn-close {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline-end: 1rem;
+      z-index: 1;
+    }
+  }
+  .modal-status {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 0.1875rem;
+    border-radius: var(--tblr-border-radius-lg) var(--tblr-border-radius-lg) 0 0;
+  }
+  .modal-body > h3 {
+    margin-block: 0.5rem;
+    font-size: 1.125rem;
+  }
+  .toast-container.toast-container {
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    inline-size: auto;
+    max-inline-size: 100%;
+    pointer-events: none;
+
+    > .toast {
+      visibility: visible;
+      translate: none;
+      scale: none;
+
+      > * {
+        visibility: visible;
+      }
+    }
+  }
+  /* The colour of the message is a line at the side, so that the text can be read in every colour. */
+  .toast {
+    --_tone: var(--tblr-border-color-active);
+
+    min-inline-size: 18rem;
+    max-inline-size: 26rem;
+    margin: 0;
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--tblr-body-color);
+    pointer-events: auto;
+    background-color: var(--tblr-bg-surface);
+    border: 1px solid var(--tblr-border-color);
+    border-inline-start: 0.25rem solid var(--_tone);
+    border-radius: var(--tblr-border-radius);
+    box-shadow: var(--tblr-box-shadow-dropdown);
+
+    &:not(.show) {
+      display: none;
+    }
+    &.showing {
+      opacity: 0;
+    }
+    &.text-bg-primary {
+      --_tone: var(--tblr-link-color);
+    }
+    &.text-bg-success {
+      --_tone: var(--tblr-success);
+    }
+    &.text-bg-warning {
+      --_tone: var(--tblr-warning);
+    }
+    &.text-bg-danger {
+      --_tone: var(--tblr-danger);
+    }
+    > .d-flex {
+      align-items: flex-start;
+      gap: 0.5rem;
+      inline-size: 100%;
+    }
+    .btn-close {
+      margin-block: 0;
+      margin-inline: auto 0;
+    }
+  }
+  .toast-header {
+    font-weight: var(--tblr-font-weight-bold);
+    white-space: nowrap;
+  }
+
+  /* ---- Small parts ---- */
+  .progress {
+    block-size: 0.5rem;
+    overflow: hidden;
+    background-color: var(--tblr-bg-surface-secondary);
+    border-radius: 1rem;
+  }
+  .progress-bar {
+    block-size: 100%;
+    background-color: var(--tblr-primary);
+    transition: width 300ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.fade, .fade > .modal-dialog, .collapsing, .toast, .progress-bar) {
+      transition: none;
+    }
+  }
+
+  /* ---- Grid ---- */
+  .container {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  /* Only columns are as high as their neighbours. */
+  .row-deck > .container-fluid {
+    display: block;
+  }
+  .row-deck > script {
+    display: none;
+  }
+  .row > .alert {
+    inline-size: calc(100% - var(--_g));
+    margin-inline: calc(var(--_g) / 2);
+  }
+  .row > .col-auto {
+    flex: 0 0 auto;
+    inline-size: auto;
+  }
+  /* Bootstrap's columns also have a width outside a row. */
+  .d-flex > [class*="col-"] {
+    flex: 0 0 auto;
+    inline-size: calc(100% / 12 * var(--_n));
+  }
+  /* The search field beside the menu "Actions" */
+  .d-flex > [class*="col-"]:has(> .input-group) {
+    min-inline-size: 20rem;
+  }
+  @media (width < 768px) {
+    .card-header > .ms-auto {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      > .ms-3 {
+        margin: 0;
+      }
+    }
+    .card-body > .d-flex:has(> * > .input-group),
+    .card-footer.d-flex {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+
+      > [class*="col-"] {
+        flex-shrink: 1;
+        inline-size: auto;
+        min-inline-size: 0;
+        max-inline-size: 100%;
+      }
+    }
+  }
+  /* The filters are beside the list, and below it on a narrow screen. */
+  @media (width < 992px) {
+    .d-flex:has(> .filter-sidebar-col) {
+      flex-wrap: wrap;
+      gap: 1rem;
+
+      > .flex-grow-1 {
+        flex-basis: 100%;
+        margin: 0;
+      }
+    }
+  }
+
+  /* ---- Utilities ---- */
+  .h-100 { block-size: 100%; }
+  .w-25 { inline-size: 25%; }
+  .m-auto { margin: auto; }
+  .mt-0 { margin-block-start: 0; }
+  .my-1 { margin-block: 0.25rem; }
+  .ms-3 { margin-inline-start: 1rem; }
+  .py-1 { padding-block: 0.25rem; }
+  .row-gap-2 { row-gap: 0.5rem; }
+  .justify-content-start { justify-content: flex-start; }
+  .position-fixed { position: fixed; }
+  .bottom-0 { inset-block-end: 0; }
+  .end-0 { inset-inline-end: 0; }
+  .h6 { font-size: 0.875rem; font-weight: var(--tblr-font-weight-bold); }
+  .fs-3 { font-size: 0.875rem; }
+  .text-start { text-align: start; }
+  .text-decoration-line-through { text-decoration: line-through; }
+}
