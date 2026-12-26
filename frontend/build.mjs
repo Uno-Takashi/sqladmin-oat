@@ -34,7 +34,7 @@ const ICON = `display: inline-block;
   block-size: 1.15em;
   vertical-align: -0.2em;
   background-color: currentColor;
-  mask: var(--lu) center / contain no-repeat;`;
+  mask: var(--lu, linear-gradient(#0000, #0000)) center / contain no-repeat;`;
 
 function picture(name) {
   const file = join(modules, 'lucide-static/icons', `${name}.svg`);

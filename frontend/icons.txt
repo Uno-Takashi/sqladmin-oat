@@ -2,10 +2,10 @@
 # of CSS. The icons that sqladmin itself uses are in core-icons.json.
 activity archive at-sign badge-check ban banknote bell book book-open bookmark box boxes briefcase bug building-2
 calendar calendar-days camera chart-column chart-line chart-pie circle circle-dollar-sign circle-user
-clipboard-list clock cloud code credit-card database download external-link factory file file-text flag folder gauge
+clipboard-list clock cloud code credit-card database download external-link eye factory file file-text flag folder gauge
 gift graduation-cap hash headset heart history house id-card image images key landmark layout-dashboard layout-grid
 library link list lock mail map map-pin megaphone message-square newspaper package palette paperclip percent phone
 puzzle receipt refresh-cw rocket scale server settings shapes share-2 shield shield-check shield-user
-shopping-bag shopping-cart square-terminal star store table tag tags ticket truck upload users user-cog utensils wrench
+shopping-bag shopping-cart square-terminal star store table tag tags ticket truck user upload users user-cog utensils wrench
 # Only in the templates of this theme
 circle-alert eye-off languages log-out menu monitor moon sun

@@ -36,6 +36,13 @@ def test_every_icon_is_in_the_stylesheet():
     assert set(re.findall(r"^\.(fa-[\w-]+)[^{]*\{--lu:", css, re.M)) == names_of_core().keys()
 
 
+def test_every_icon_that_is_used_is_there():
+    files = [*(Path(sqladmin_oat.__file__).parent / "templates").rglob("*.html"), *(ROOT / "example").glob("*.py")]
+    used = {name for file in files for name in re.findall(r"lu lu-([a-z][\w-]*)", file.read_text(encoding="utf-8"))}
+    assert used
+    assert used <= set(re.findall(r"^\.lu-([\w-]+)", read("css/icons.css"), re.M))
+
+
 def test_every_icon_of_sqladmin_has_one_of_lucide():
     core = Path(sqladmin.__file__).parent
     files = [*core.rglob("*.html"), *core.rglob("*.py"), *(core / "statics/js").glob("main.js")]
