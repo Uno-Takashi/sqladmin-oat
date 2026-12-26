@@ -24,7 +24,8 @@ def test_only_tokens_of_tabler_are_read(name):
 
 
 def test_every_token_is_defined():
-    used = {token for name in SHARED for token in re.findall(r"var\(\s*(--tblr-[\w-]+)", read(name))}
+    """One with a value for the other case may be missing."""
+    used = {token for name in SHARED for token in re.findall(r"var\(\s*(--tblr-[\w-]+)\s*\)", read(name))}
     assert used - set(re.findall(r"(--tblr-[\w-]+)\s*:", read("tokens.css"))) == set()
 
 
@@ -38,8 +39,10 @@ def test_no_colour_is_written_down(name):
 
 def test_the_order_of_the_layers():
     """The stylesheet of an application is in no layer, so it wins without `!important`."""
-    assert "@layer compat" in read("tabler-compat.css")
-    assert "@layer admin" in read("theme.css")
+    layers = re.compile(r"^@layer ([\w-]+) \{", re.M)
+    for name in ("tabler-compat.css", "sqladmin-compat.css"):
+        assert set(layers.findall(read(name))) == {"compat", "compat-utilities"}
+    assert layers.findall(read("theme.css")) == ["admin"]
 
 
 def test_a_class_name_is_in_one_of_the_two_files():

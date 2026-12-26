@@ -1,8 +1,9 @@
 /* The class names of Tabler 1.4 and Bootstrap 5 that stay literal in the templates of an admin, without Tabler's
    stylesheet. Tabler's scripts work with it: they only need `show`, `fade`, `collapsing` and the positions here.
 
-   A theme supplies the values: this file reads no token but Tabler's own `--tblr-*`. Everything is in the layer
-   `compat`, so that the stylesheet of a theme and of an application can change it. */
+   A theme supplies the values: this file reads no token but Tabler's own `--tblr-*`. Everything is in the layers
+   `compat` and `compat-utilities`, so that the stylesheet of a theme and of an application can change it. A theme can
+   put its own rules for the components between the two. */
 @layer compat {
   /* ---- Cards ---- */
   .card {
@@ -86,10 +87,6 @@
     &:is(:disabled, .disabled) {
       opacity: 0.5;
       pointer-events: none;
-    }
-    /* The gap is enough: templates also put a margin on the icon. */
-    > i {
-      margin-inline: 0;
     }
   }
   .btn-primary {
@@ -555,9 +552,6 @@
       color: var(--tblr-body-color);
       background-color: var(--tblr-active-bg);
     }
-    > :is(i, input) {
-      margin: 0;
-    }
   }
   .dropdown-divider {
     margin-block: 0.25rem;
@@ -937,7 +931,17 @@
   .g-4 { --_g: 1.5rem; }
   .g-5 { --_g: 3rem; }
 
-  /* ---- Utilities. No `!important`: they come last, and what needs to win over them is more specific ---- */
+}
+
+/* ---- Utilities. No `!important`: they come last, and what needs to win over them is more specific ---- */
+@layer compat-utilities {
+  /* The gap is enough: templates also put a margin on the icon. */
+  .btn > i {
+    margin-inline: 0;
+  }
+  .dropdown-item > :is(i, input) {
+    margin: 0;
+  }
   .d-block { display: block; }
   .d-inline-block { display: inline-block; }
   .d-flex { display: flex; }
@@ -1021,7 +1025,10 @@
     .d-print-none { display: none !important; }
   }
 
-  /* Spans that `Breakpoints` of a widget can ask for */
+}
+
+/* ---- Columns with a width of their own from a width of the window on ---- */
+@layer compat {
   .col-1 { --_n: 1; } .col-2 { --_n: 2; } .col-3 { --_n: 3; } .col-4 { --_n: 4; }
   .col-5 { --_n: 5; } .col-6 { --_n: 6; } .col-7 { --_n: 7; } .col-8 { --_n: 8; }
   .col-9 { --_n: 9; } .col-10 { --_n: 10; } .col-11 { --_n: 11; } .col-12 { --_n: 12; }
