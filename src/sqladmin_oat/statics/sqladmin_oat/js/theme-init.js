@@ -1,8 +1,13 @@
 // Runs before the page is drawn: language, colour scheme and state of the sidebar.
 (() => {
+  const SCHEME = 'sqladmin-theme.color-scheme';
+  const SIDEBAR = 'sqladmin-theme.sidebar';
   const root = document.documentElement;
   const { lang, colorScheme } = document.currentScript.dataset;
   const prefersDark = matchMedia('(prefers-color-scheme: dark)');
+  // The choice, if the browser refuses to store it. It then lasts until the next page.
+  let unsaved = null;
+
   const read = (key) => {
     try {
       return localStorage.getItem(key);
@@ -10,30 +15,42 @@
       return null;
     }
   };
-
-  const apply = () => {
-    const choice = colorScheme === 'auto' ? read('sqladmin-theme.color-scheme') || 'auto' : colorScheme;
+  const saveScheme = (choice) => {
+    try {
+      localStorage.setItem(SCHEME, choice);
+      unsaved = null;
+    } catch {
+      unsaved = choice;
+    }
+  };
+  const applyScheme = () => {
+    const choice = colorScheme === 'auto' ? unsaved || read(SCHEME) || 'auto' : colorScheme;
     const dark = choice === 'dark' || (choice !== 'light' && prefersDark.matches);
     root.dataset.theme = choice;
     root.classList.toggle('dark', dark);
     // For stylesheets that are written for Bootstrap
     root.dataset.bsTheme = dark ? 'dark' : 'light';
   };
+  const applySidebar = () => {
+    root.dataset.sidebar = read(SIDEBAR) || root.dataset.sidebar || 'open';
+  };
 
   root.lang = lang;
-  apply();
-  prefersDark.addEventListener('change', apply);
-  addEventListener('storage', (event) => {
-    if (event.key === 'sqladmin-theme.color-scheme') apply();
-  });
+  applyScheme();
+  applySidebar();
+  prefersDark.addEventListener('change', applyScheme);
   addEventListener('sqladmin-theme:color-scheme', (event) => {
-    try {
-      localStorage.setItem('sqladmin-theme.color-scheme', event.detail);
-    } catch {
-      // Private windows may refuse; the choice then lasts until the next page.
-    }
-    apply();
+    saveScheme(event.detail);
+    applyScheme();
   });
-
-  if (read('sqladmin-theme.sidebar') === 'closed') root.dataset.sidebar = 'closed';
+  // Another window
+  addEventListener('storage', (event) => {
+    if (event.key === SCHEME) applyScheme();
+  });
+  // Back to a page that the browser has kept
+  addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    applyScheme();
+    applySidebar();
+  });
 })();
