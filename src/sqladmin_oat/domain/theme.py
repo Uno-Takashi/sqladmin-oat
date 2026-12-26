@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from ._palettes import PALETTES
-from .colors import css_color, text_color
+from .colors import READABLE, contrast, css_color, text_color
 from .errors import ThemeError
 
 _TOKEN = re.compile(r"[a-z][a-z0-9-]*\Z")
@@ -46,6 +46,8 @@ _BASE_DARK = {
 }
 _PRIMARY_LIGHT_STEP = "600"
 _PRIMARY_DARK_STEP = "500"
+# Oat's background of a marked row
+_MARKED_LIGHT = "#f4f4f5"
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,12 +80,16 @@ def build_theme(
     single = tokens or {}
     if unknown := single.keys() - {"light", "dark"}:
         raise ThemeError(f"Tokens are set for 'light' and 'dark', not for {', '.join(sorted(unknown))}.")
+    light = _clean_tokens(single.get("light"))
+    # Links follow a `primary` that is set by itself.
+    link_scale = {} if "primary" in light else primary_scale
     return Theme(
         light={
             **_base_tokens(base_scale, _BASE_LIGHT),
             **_quiet_text(base_scale),
             **_primary_tokens(primary_scale, _PRIMARY_LIGHT_STEP),
-            **_clean_tokens(single.get("light")),
+            **_link(link_scale, base_scale.get("100", _MARKED_LIGHT)),
+            **light,
         },
         dark={
             **_base_tokens(base_scale, _BASE_DARK),
@@ -129,6 +135,14 @@ def _primary_tokens(scale: Mapping[str, str], step: str) -> dict[str, str]:
         return {}
     color = scale[step]
     return {"primary": color, "primary-foreground": text_color(color, scale), "ring": color}
+
+
+def _link(scale: Mapping[str, str], background: str) -> dict[str, str]:
+    """In light mode the accent of a button is too light for text in some colours. In dark mode CSS mixes it."""
+    if not scale:
+        return {}
+    steps = (scale[step] for step in (_PRIMARY_LIGHT_STEP, "700", "800", "900"))
+    return {"link": next(color for color in steps if (contrast(color, background) or 0) >= READABLE)}
 
 
 def render_css(theme: Theme) -> str:

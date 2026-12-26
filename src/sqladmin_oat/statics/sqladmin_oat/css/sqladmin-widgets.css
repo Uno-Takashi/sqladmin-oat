@@ -27,6 +27,9 @@
     width: 100%;
   }
 }
+.filter-form.filter-form {
+  margin-block-start: 0.5rem;
+}
 /* The real input is hidden, so its label shows the focus. */
 .import-csv-file-input:focus-visible + .btn {
   outline: 2px solid var(--tblr-focus-border-color);

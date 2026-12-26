@@ -59,6 +59,14 @@ def test_text_on_the_accent_is_readable(accent, mode):
     assert contrast(tokens["primary"], tokens["primary-foreground"]) >= 4.5
 
 
+@pytest.mark.parametrize("accent", sorted(PALETTES))
+@pytest.mark.parametrize("base", [None, "slate", "stone"])
+def test_links_in_the_accent_are_readable(accent, base):
+    tokens = build_theme(accent=accent, base=base).light
+    for background in ("#ffffff", tokens.get("accent", "#f4f4f5")):
+        assert contrast(tokens["link"], background) >= 4.5
+
+
 def test_base_sets_everything_but_primary():
     slate = PALETTES["slate"]
     theme = build_theme(base="slate", accent="blue")
@@ -71,6 +79,7 @@ def test_base_sets_everything_but_primary():
 def test_single_tokens_win():
     theme = build_theme(accent="blue", tokens={"light": {"--primary": "#111111", "chart-1": "red"}})
     assert theme.light["primary"] == "#111111"
+    assert "link" not in theme.light
     assert theme.light["chart-1"] == "red"
     assert theme.dark["primary"] == PALETTES["blue"]["500"]
 
