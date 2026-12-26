@@ -1,4 +1,4 @@
-"""Every state of the screenshots: no script fails, nothing covers a control, and axe finds nothing new.
+"""Every state of the screenshots: no script fails, no control is covered, dark is dark, and axe finds nothing new.
 
 axe checks what can be checked automatically of WCAG 2.1, levels A and AA.
 """
@@ -60,6 +60,29 @@ COVERED = """() => {
 }"""
 
 
+SURFACES = (
+    "body, #sidebar, #sidebar > nav, .card, .modal-content, .dropdown-menu, .form-control, .form-select, "
+    ".select2-selection, .select2-dropdown, .flatpickr-calendar, .tox-editor-header, "
+    ".ck-toolbar, .ck-editor__editable, .note-editable"
+)
+# How bright they are, from 0 (black) to 1 (white). A surface that one can see through has no colour of its own.
+BRIGHTNESS = """(selector) => {
+    const context = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
+    const found = [];
+    for (const element of document.querySelectorAll(selector)) {
+        context.clearRect(0, 0, 1, 1);
+        context.fillStyle = getComputedStyle(element).backgroundColor;
+        context.fillRect(0, 0, 1, 1);
+        const [red, green, blue, alpha] = context.getImageData(0, 0, 1, 1).data;
+        const isSeen = element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+        if (alpha === 255 && isSeen) {
+            found.push([element.className || element.tagName, (0.3 * red + 0.6 * green + 0.1 * blue) / 255]);
+        }
+    }
+    return found;
+}"""
+
+
 def problems(page) -> list[tuple[str, str]]:
     page.wait_for_load_state("load")
     page.evaluate(CALM)
@@ -92,3 +115,6 @@ def test_state(request, watched, server, name, scheme, width):
     assert watched.evaluate("document.documentElement.scrollWidth") <= width
     assert problems(watched) == []
     assert watched.evaluate(COVERED) == []
+    surfaces = watched.evaluate(BRIGHTNESS, SURFACES)
+    assert surfaces
+    assert [surface for surface in surfaces if (surface[1] < 0.5) != (scheme == "dark")] == []

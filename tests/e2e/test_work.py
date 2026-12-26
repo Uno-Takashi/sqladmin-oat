@@ -65,7 +65,8 @@ def test_filter_with_an_operation(goto):
     sidebar.locator("input[type=text], input[type=number]").first.fill("127")
     sidebar.get_by_role("button", name="Apply").click()
     page.wait_for_url(re.compile("pages"))
-    expect(page.locator("table")).to_be_visible()
+    expect(rows(page)).to_have_count(1)
+    expect(rows(page)).to_contain_text("Kokoro")
 
 
 def test_there_is_no_page_before_the_first(goto):

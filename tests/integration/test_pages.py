@@ -97,16 +97,23 @@ def test_authentication(make_admin, login):
     page = client.get("/admin/")
     assert page.url.path == "/admin/login"
     assert 'autocomplete="current-password"' in page.text
-    assert "data-sidebar " not in page.text
+    assert 'id="sidebar"' not in page.text
+    assert "/admin/logout" not in page.text
 
     page = client.post("/admin/login", data={"username": "a", "password": "wrong"})
     assert page.status_code == 400
-    assert 'role="alert"' in page.text
+    assert re.search(r'role="alert">(?:<i [^>]*></i>)?Invalid credentials', page.text)
     assert 'aria-invalid="true"' in page.text
 
     page = client.post("/admin/login", data={"username": "a", "password": "right"})
     assert page.url.path == "/admin/"
+    assert 'id="sidebar"' in page.text
     assert "/admin/logout" in page.text
+
+    page = client.get("/admin/book/details/99")
+    assert page.status_code == 404
+    assert 'id="sidebar"' not in page.text
+    assert "/admin/logout" not in page.text
 
 
 def test_languages(make_admin):
@@ -116,7 +123,8 @@ def test_languages(make_admin):
     assert 'data-lang="de"' in page
     assert "Zum Hauptinhalt springen" in page
     assert "Neu" in page
-    assert re.findall(r'lang="(\w+)"\s+(?:aria-current="true")?\s+href', page) == ["en", "de", "ja"]
+    choices = re.findall(r'<a class="dropdown-item( active)?" lang="(\w+)"\s+(aria-current="true")?\s+href', page)
+    assert choices == [("", "en", ""), (" active", "de", 'aria-current="true"'), ("", "ja", "")]
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
