@@ -1,6 +1,5 @@
 name: CI
 
-# Linux only, and one browser: Firefox and WebKit run locally (see docs/development.md).
 on:
   push:
     branches: [main]
@@ -54,9 +53,13 @@ jobs:
         run: uv run nox -s package
 
   browser:
-    name: Browser
+    name: Browser, ${{ matrix.browser }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -65,7 +68,9 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
-      - run: uv run nox -s "e2e(browser='chromium')"
+      - env:
+          BROWSER: ${{ matrix.browser }}
+        run: uv run nox -s "e2e(browser='$BROWSER')"
 
   preview:
     name: Static preview

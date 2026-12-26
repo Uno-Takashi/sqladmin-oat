@@ -44,7 +44,7 @@ Say which one you chose and why. **Ask** if two of them are defensible.
    users, and mark what they have to change. It becomes the notes of the release.
 2. `README.md` and `docs/`: status, installation, versions.
 3. If something is missing, open a pull request and merge it with `gh pr merge --squash` when every check is green.
-4. In the Dev Container, `uv run nox -s e2e lowest package` passes. CI has only Chromium.
+4. In the Dev Container, `uv run nox -s tests lowest` passes. CI has only the first and the last version of Python.
 
 The version and the date are the work of the workflow.
 
