@@ -16,7 +16,7 @@ script stays, Tabler's stylesheet is left out, and compatibility styles give its
 
 **Testing**: pytest with requests against the example; Playwright in Chromium, Firefox and WebKit
 
-**Constraints**: private repository with few CI minutes, so CI runs Chromium only
+**Constraints**: CI runs on Linux only
 
 ## Decision: how a theme is switched on
 
