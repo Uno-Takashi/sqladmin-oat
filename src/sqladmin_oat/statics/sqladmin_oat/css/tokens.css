@@ -7,6 +7,8 @@
     --success: light-dark(#007a30, #6cc070);
     --warning: light-dark(#955200, #f0a030);
     --info: light-dark(#1d5fbf, #7db4f5);
+    /* An accent that carries white text is too dark for text on a dark card. */
+    --link: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
     --header-height: 3.5rem;
     --sidebar-width: 16rem;
   }
@@ -36,7 +38,7 @@
     --tblr-border-radius-lg: var(--radius-large);
     --tblr-focus-ring-color: rgb(from var(--ring) r g b / 0.25);
     --tblr-focus-border-color: var(--ring);
-    --tblr-link-color: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+    --tblr-link-color: var(--link);
 
     --tblr-primary: var(--primary);
     --tblr-primary-fg: var(--primary-foreground);
@@ -57,7 +59,6 @@
 }
 
 @layer base {
-  /* An accent that carries white text is too dark for text on a dark card. */
   a {
     color: var(--tblr-link-color);
   }
