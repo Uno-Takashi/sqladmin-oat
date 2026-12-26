@@ -68,6 +68,12 @@ def test_filter_with_an_operation(goto):
     expect(page.locator("table")).to_be_visible()
 
 
+def test_there_is_no_page_before_the_first(goto):
+    pages = goto("book/list").locator(".pagination")
+    expect(pages.get_by_role("link", name="prev")).to_be_disabled()
+    expect(pages.get_by_role("link", name="next")).to_be_enabled()
+
+
 def test_edit_a_book(goto):
     page = goto("book/edit/1")
     page.fill("#title", "The Word for World Is Forest")
