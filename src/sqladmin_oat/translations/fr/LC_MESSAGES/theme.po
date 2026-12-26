@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Breadcrumbs"
+msgstr "Fil d'Ariane"
+
+msgid "Colour scheme"
+msgstr "Thème de couleurs"
+
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Main navigation"
+msgstr "Navigation principale"
+
+msgid "Show password"
+msgstr "Afficher le mot de passe"
+
+msgid "Skip to main content"
+msgstr "Aller au contenu principal"
+
+msgid "System"
+msgstr "Système"
+
+msgid "Toggle navigation"
+msgstr "Afficher ou masquer la navigation"

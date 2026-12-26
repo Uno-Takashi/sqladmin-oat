@@ -13,6 +13,7 @@ from sqladmin.application import BaseAdmin
 from . import __version__, installation
 from .domain.errors import ThemeError
 from .domain.theme import build_theme, render_css
+from .texts import theme_text
 
 PACKAGE = "sqladmin_oat"
 
@@ -72,5 +73,6 @@ class OatTheme:
         installation.add_templates(admin, PACKAGE)
         installation.add_statics(admin, Path(__file__).parent / "statics")
         names["theme_config"] = self.config
+        names["theme_text"] = theme_text
         names["theme_url"] = installation.static_url(admin, PACKAGE, __version__)
         return admin

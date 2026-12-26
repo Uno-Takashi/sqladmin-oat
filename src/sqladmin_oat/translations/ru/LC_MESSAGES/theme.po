@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Breadcrumbs"
+msgstr "Навигационная цепочка"
+
+msgid "Colour scheme"
+msgstr "Цветовая схема"
+
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+msgid "Show password"
+msgstr "Показать пароль"
+
+msgid "Skip to main content"
+msgstr "Перейти к основному содержимому"
+
+msgid "System"
+msgstr "Системная"
+
+msgid "Toggle navigation"
+msgstr "Показать или скрыть навигацию"

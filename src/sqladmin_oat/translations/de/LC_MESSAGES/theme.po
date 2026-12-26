@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Breadcrumbs"
+msgstr "Brotkrumen"
+
+msgid "Colour scheme"
+msgstr "Farbschema"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Main navigation"
+msgstr "Hauptnavigation"
+
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+msgid "Skip to main content"
+msgstr "Zum Hauptinhalt springen"
+
+msgid "System"
+msgstr "System"
+
+msgid "Toggle navigation"
+msgstr "Navigation ein- oder ausblenden"

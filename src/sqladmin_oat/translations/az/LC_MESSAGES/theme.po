@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: az\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Breadcrumbs"
+msgstr "Səhifə yolu"
+
+msgid "Colour scheme"
+msgstr "Rəng sxemi"
+
+msgid "Dark"
+msgstr "Tünd"
+
+msgid "Light"
+msgstr "Açıq"
+
+msgid "Main navigation"
+msgstr "Əsas naviqasiya"
+
+msgid "Show password"
+msgstr "Şifrəni göstər"
+
+msgid "Skip to main content"
+msgstr "Əsas məzmuna keç"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Toggle navigation"
+msgstr "Naviqasiyanı göstər və ya gizlət"

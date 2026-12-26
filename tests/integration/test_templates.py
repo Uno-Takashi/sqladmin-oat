@@ -10,6 +10,7 @@ import sqladmin_oat
 
 CORE = Path(sqladmin.__file__).parent / "templates/sqladmin"
 THEME = Path(sqladmin_oat.__file__).parent / "templates"
+OWN = ["layout", "login", "error"]
 
 
 def blocks(env, name: str) -> set[str]:
@@ -30,6 +31,11 @@ def env(make_admin):
 @pytest.mark.parametrize("name", sorted(file.stem for file in CORE.glob("*.html")))
 def test_no_block_of_sqladmin_is_lost(env, name):
     assert blocks(env, f"sqladmin_core/{name}.html") <= blocks(env, f"sqladmin/{name}.html")
+
+
+def test_the_theme_only_replaces_the_frame_of_a_page():
+    replaced = [file.stem for file in (THEME / "sqladmin").glob("*.html") if "sqladmin_core/" not in file.read_text()]
+    assert sorted(replaced) == sorted(OWN)
 
 
 def test_the_stylesheets_of_sqladmin_are_known():
