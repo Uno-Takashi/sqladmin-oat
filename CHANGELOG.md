@@ -19,6 +19,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   templates of sqladmin is a `ThemeError`
 - The page to edit a record is no longer called "New ..." when a project has a copy of `edit.html`, and an own page of a
   `ModelView` keeps its title
+- In windows of 320 to about 1100 pixels, nothing above or below a list sticks out of its card
+- "prev" and "next" look disabled when there is no such page, and a screen reader says so
 
 ## 1.0.0 (2026-12-26)
 
