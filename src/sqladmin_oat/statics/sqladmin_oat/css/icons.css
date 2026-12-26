@@ -6,8 +6,16 @@
   inline-size: 1.15em;
   block-size: 1.15em;
   vertical-align: -0.2em;
-  background-color: currentColor;
+  background-color: var(--lu-colour, currentColor);
   mask: var(--lu, linear-gradient(#0000, #0000)) center / contain no-repeat;
+  print-color-adjust: exact;
+  forced-color-adjust: none;
+}
+/* The picture is a background, which forced colours would replace. */
+@media (forced-colors: active) {
+  :root { --lu-colour: CanvasText; }
+  a { --lu-colour: LinkText; }
+  button { --lu-colour: ButtonText; }
 }
 }
 :is(.fa, .fas, .fa-solid):is(.fa-arrow-down, .fa-arrow-up, .fa-calendar-days, .fa-check, .fa-chevron-left, .fa-chevron-right, .fa-copy, .fa-download, .fa-eye, .fa-key, .fa-language, .fa-pen-to-square, .fa-sign-out, .fa-times, .fa-trash, .fa-triangle-exclamation, .fa-users, .fa-xmark)::before {
@@ -17,8 +25,10 @@
   inline-size: 1.15em;
   block-size: 1.15em;
   vertical-align: -0.2em;
-  background-color: currentColor;
+  background-color: var(--lu-colour, currentColor);
   mask: var(--lu, linear-gradient(#0000, #0000)) center / contain no-repeat;
+  print-color-adjust: exact;
+  forced-color-adjust: none;
 }
 .lu-activity{--lu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2' /%3E%3C/svg%3E")}
 .lu-archive{--lu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='20' height='5' x='2' y='3' rx='1' /%3E%3Cpath d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8' /%3E%3Cpath d='M10 12h4' /%3E%3C/svg%3E")}

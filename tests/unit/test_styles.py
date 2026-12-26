@@ -38,11 +38,13 @@ def test_no_colour_is_written_down(name):
 
 
 def test_the_order_of_the_layers():
-    """The stylesheet of an application is in no layer, so it wins without `!important`."""
-    layers = re.compile(r"^@layer ([\w-]+) \{", re.M)
-    for name in ("tabler-compat.css", "sqladmin-compat.css"):
-        assert set(layers.findall(read(name))) == {"compat", "compat-utilities"}
-    assert layers.findall(read("theme.css")) == ["admin"]
+    """The first time that a page names a layer decides about its place."""
+    page = (CSS.parents[2] / "templates/sqladmin/base.html").read_text(encoding="utf-8")
+    files = re.findall(r"theme_url\('css/([^']+\.css)'\)", page)
+    css = "".join(read(name) for name in files)
+    names = [name.strip() for group in re.findall(r"@layer ([\w,. -]+)[{;]", css) for name in group.split(",")]
+    order = ["theme", "base", "components", "animations", "utilities", "compat", "compat-utilities", "admin"]
+    assert [name for name in dict.fromkeys(names) if name in order] == order
 
 
 def test_a_class_name_is_in_one_of_the_two_files():
