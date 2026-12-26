@@ -2,8 +2,8 @@
 
 import pytest
 from app import build_app
-from screenshot import STATES
 from starlette.testclient import TestClient
+from states import STATES
 
 PATHS = sorted({path for path, _ in STATES.values()})
 
