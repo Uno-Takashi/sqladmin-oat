@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 dependencies = ["sqladmin>=0.34,<0.35"]
 keywords = ["sqladmin", "sqlalchemy", "fastapi", "starlette", "admin", "theme", "oat", "dark-mode"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Environment :: Web Environment",
     "Framework :: AsyncIO",
     "Framework :: FastAPI",

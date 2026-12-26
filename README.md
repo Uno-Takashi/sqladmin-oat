@@ -1,6 +1,7 @@
 # sqladmin-oat
 
 [![CI](https://github.com/Uno-Takashi/sqladmin-oat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/sqladmin-oat/actions/workflows/ci.yml?query=branch%3Amain)
+[![PyPI](https://img.shields.io/pypi/v/sqladmin-oat)](https://pypi.org/project/sqladmin-oat/)
 
 A theme for [sqladmin](https://github.com/smithyhq/sqladmin), the admin for SQLAlchemy models in FastAPI and Starlette
 applications, built on [Oat UI](https://oat.ink/), a very small library that styles plain HTML.
@@ -16,10 +17,8 @@ applications, built on [Oat UI](https://oat.ink/), a very small library that sty
 
 ## Installation
 
-**Not released yet.** Install it from this repository:
-
 ```bash
-pip install git+ssh://git@github.com/Uno-Takashi/sqladmin-oat
+pip install sqladmin-oat
 ```
 
 Install the theme on the admin:
