@@ -26,11 +26,13 @@ KNOWN = {
     "select-name": r"^select$",
 }
 
-# Colours change slowly, and Safari starts with that some frames after a page is loaded.
+# Colours change slowly, and Safari starts with that some frames after a page is loaded. Firefox never ends what is in a
+# closed <details>.
 CALM = """async () => {
-    for (let quiet = 0; quiet < 5; quiet++) {
+    const isMoving = ({ playState, effect }) => playState === 'running' && effect.target.checkVisibility();
+    for (let quiet = 0, frames = 0; quiet < 5 && frames < 600; quiet++, frames++) {
         await new Promise(requestAnimationFrame);
-        if (document.getAnimations().some((animation) => animation.playState === 'running')) quiet = 0;
+        if (document.getAnimations().some(isMoving)) quiet = 0;
     }
 }"""
 
