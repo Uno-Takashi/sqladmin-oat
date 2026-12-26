@@ -21,14 +21,14 @@ def install(session: nox.Session, *groups: str, resolution: str = "highest") -> 
 @nox.session(python=["3.10", "3.11", "3.12", "3.13", "3.14"])
 def tests(session: nox.Session) -> None:
     install(session, "test")
-    session.run("pytest", "tests", "-m", "not e2e", *session.posargs)
+    session.run("pytest", "tests", "--ignore=tests/e2e", *session.posargs)
 
 
 @nox.session(python="3.10")
 def lowest(session: nox.Session) -> None:
     """The oldest version of sqladmin that `pyproject.toml` allows."""
     install(session, "test", resolution="lowest-direct")
-    session.run("pytest", "tests", "-m", "not e2e", *session.posargs)
+    session.run("pytest", "tests", "--ignore=tests/e2e", *session.posargs)
 
 
 @nox.session(python="3.14")

@@ -1,0 +1,68 @@
+"""Every state of the screenshots: it can be reached, no script fails, and axe finds nothing new.
+
+axe checks what can be checked automatically of WCAG 2.1, levels A and AA.
+"""
+
+import re
+
+import pytest
+from axe_playwright_python.sync_playwright import Axe
+from states import ON_MOBILE, STATES
+
+OPTIONS = {"runOnly": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"], "resultTypes": ["violations"]}
+# Rule and element. All of it is markup of sqladmin or of a widget, and fails with sqladmin's own look too.
+KNOWN = {
+    "aria-allowed-attr": r"^\.tox-",
+    "aria-command-name": r"^\.ql-picker",
+    "aria-input-field-name": r"^\.(select2-selection|note-editable)",
+    "aria-prohibited-attr": r"^\.note-",
+    "aria-valid-attr-value": r"^\.select2-",
+    "button-name": r"^(#search-reset|\.btn-link|\.jsoneditor-|button\[data-copy-value)",
+    "label": r"^(#modal-secret-value|\.jsoneditor-)",
+    "label-content-name-mismatch": r"^\.ck-",
+    # The link that downloads a file
+    "link-name": r"^(td|tr):nth-child.* > a:nth-child\(2\)$",
+    # Filters with an operation
+    "select-name": r"^select$",
+}
+
+# Colours change slowly, and Safari starts with that some frames after a page is loaded. Firefox never ends what is in a
+# closed <details>.
+CALM = """async () => {
+    const isMoving = ({ playState, effect }) => playState === 'running' && effect.target.checkVisibility();
+    for (let quiet = 0, frames = 0; quiet < 5 && frames < 600; quiet++, frames++) {
+        await new Promise(requestAnimationFrame);
+        if (document.getAnimations().some(isMoving)) quiet = 0;
+    }
+}"""
+
+
+def problems(page) -> list[tuple[str, str]]:
+    page.wait_for_load_state("load")
+    page.evaluate(CALM)
+    found = [
+        (violation["id"], " ".join(map(str, node["target"])))
+        for violation in Axe().run(page, options=OPTIONS).response["violations"]
+        for node in violation["nodes"]
+    ]
+    return [(rule, element) for rule, element in found if not re.search(KNOWN.get(rule, "(?!)"), element)]
+
+
+# The same as in the pictures: the sidebar is always open on a wide window.
+CASES = [(name, 1280) for name in STATES if name != "sidebar"] + [(name, 390) for name in STATES if name in ON_MOBILE]
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize(("name", "width"), CASES)
+def test_state(request, watched, server, name, scheme, width):
+    watched.set_viewport_size({"width": width, "height": 800})
+    watched.emulate_media(color_scheme=scheme)
+    path, act = STATES[name]
+    if name.startswith("login"):
+        watched.goto(f"{server}/admin/{path}")
+    else:
+        request.getfixturevalue("goto")(path)
+    if act:
+        act(watched)
+    assert watched.evaluate("document.documentElement.scrollWidth") <= width
+    assert problems(watched) == []
