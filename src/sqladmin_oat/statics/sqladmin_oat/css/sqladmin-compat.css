@@ -1,5 +1,6 @@
 /* The class names of Tabler and Bootstrap that sqladmin uses and `tabler-compat.css` does not have. The same rules hold
-   here: only `--tblr-*` tokens, in the layer `compat`. Each name of a class is styled in one of the two files. */
+   here: only `--tblr-*` tokens, in the layers `compat` and `compat-utilities`. Each name of a class is styled in one of
+   the two files. */
 @layer compat {
   /* ---- Buttons ---- */
   :is(.btn-blue, .btn-green) {
@@ -171,10 +172,6 @@
       gap: 0.5rem;
       inline-size: 100%;
     }
-    .btn-close {
-      margin-block: 0;
-      margin-inline: auto 0;
-    }
   }
   .toast-header {
     font-weight: var(--tblr-font-weight-bold);
@@ -227,10 +224,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
-
-      > .ms-3 {
-        margin: 0;
-      }
     }
     .card-body > .d-flex:has(> * > .input-group),
     .card-footer.d-flex {
@@ -253,12 +246,13 @@
 
       > .flex-grow-1 {
         flex-basis: 100%;
-        margin: 0;
       }
     }
   }
+}
 
-  /* ---- Utilities ---- */
+/* ---- Utilities, in the same layer as those of `tabler-compat.css` ---- */
+@layer compat-utilities {
   .h-100 { block-size: 100%; }
   .w-25 { inline-size: 25%; }
   .m-auto { margin: auto; }
@@ -275,4 +269,20 @@
   .fs-3 { font-size: 0.875rem; }
   .text-start { text-align: start; }
   .text-decoration-line-through { text-decoration: line-through; }
+
+  /* Where the page has a utility for Tabler that does not fit here */
+  .toast .btn-close {
+    margin-block: 0;
+    margin-inline: auto 0;
+  }
+  @media (width < 768px) {
+    .card-header > .ms-auto > .ms-3 {
+      margin: 0;
+    }
+  }
+  @media (width < 992px) {
+    .d-flex:has(> .filter-sidebar-col) > .flex-grow-1 {
+      margin: 0;
+    }
+  }
 }

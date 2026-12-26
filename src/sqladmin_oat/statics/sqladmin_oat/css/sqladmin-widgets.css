@@ -10,7 +10,7 @@
   }
 }
 .autoresize-textarea.autoresize-textarea {
-  min-height: 2.25rem;
+  min-height: var(--tblr-control-height, 2.25rem);
 }
 .chars-count-label {
   font-size: 0.8125rem;

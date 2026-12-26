@@ -23,15 +23,15 @@ sqladmin has no interface for themes. `OatTheme.install` changes three things of
 |---|---|---|
 | `vendor/oat.min.css` | Oat, unchanged | `theme`, `base`, `components`, `animations`, `utilities` |
 | `tokens.css` | Oat's tokens under the names of Tabler | `theme`, `base` |
-| `tabler-compat.css` | Class names of Tabler and Bootstrap | `compat` |
-| `sqladmin-compat.css` | More of them, which only sqladmin uses | `compat` |
+| `tabler-compat.css` | Class names of Tabler and Bootstrap | `compat`, `compat-utilities` |
+| `sqladmin-compat.css` | More of them, which only sqladmin uses | `compat`, `compat-utilities` |
 | `theme.css` | The shell, the login page and Oat's look for single parts | `admin` |
 | `icons.css` | The icons | `base` |
 | `widgets-compat.css` | Select2, flatpickr, TinyMCE, the JSON editor | none |
 | `sqladmin-widgets.css` | sqladmin's `main.css`, CKEditor 5, TinyMCE 6, Quill, Summernote | none |
 
-From weak to strong the layers are Oat's, `compat`, `admin`. The stylesheets of the widgets are in no layer, so the
-rules for them are in none either and come last.
+From weak to strong the layers are Oat's, `compat`, `compat-utilities`, `admin`. The stylesheets of the widgets are in no
+layer, so the rules for them are in none either and come last.
 
 ## For another theme
 
@@ -47,8 +47,11 @@ The four files for class names and widgets know nothing of Oat. They read only v
 ```
 
 A theme on another library takes the four files as they are and writes its own map. Tests keep this up: no other variable
-may be read, every one that is read has to be in the map, and no colour is written down in these files.
+may be read, every one that is read needs a value, and no colour is written down in these files.
 
-`tabler-compat.css` and `widgets-compat.css` come from
-[starlette-admin-oat](https://github.com/Uno-Takashi/starlette-admin-oat), whose pages are written for Tabler too. They
-are kept the same in both, so what only sqladmin needs is in the two other files.
+All four are the same in [sqladmin-basecoat](https://github.com/Uno-Takashi/sqladmin-basecoat) and
+[sqladmin-beercss](https://github.com/Uno-Takashi/sqladmin-beercss). `tabler-compat.css` and `widgets-compat.css` are also the same in
+[starlette-admin-oat](https://github.com/Uno-Takashi/starlette-admin-oat),
+[starlette-admin-basecoat](https://github.com/Uno-Takashi/starlette-admin-basecoat) and
+[starlette-admin-beercss](https://github.com/Uno-Takashi/starlette-admin-beercss). Whoever changes a file changes it in every
+repository.
