@@ -215,27 +215,29 @@
     flex: 0 0 auto;
     inline-size: calc(100% / 12 * var(--_n));
   }
-  /* The search field beside the menu "Actions" */
-  .d-flex > [class*="col-"]:has(> .input-group) {
-    min-inline-size: 20rem;
-  }
-  @media (width < 768px) {
-    .card-header > .ms-auto {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .card-body > .d-flex:has(> * > .input-group),
-    .card-footer.d-flex {
-      flex-wrap: wrap;
-      gap: 0.5rem;
+  /* The menu "Actions" and the search field above a list, and the pages below it. What has no room goes to the next line. */
+  .card-body > .d-flex:has(> * > .input-group),
+  .card-footer.d-flex {
+    flex-wrap: wrap;
+    gap: 0.5rem;
 
-      > [class*="col-"] {
-        flex-shrink: 1;
-        inline-size: auto;
-        min-inline-size: 0;
-        max-inline-size: 100%;
-      }
+    > .dropdown {
+      inline-size: auto;
+    }
+    > :has(> .input-group) {
+      min-inline-size: min(20rem, 100%);
+    }
+    > .pagination {
+      flex-wrap: wrap;
+    }
+  }
+  .card-header > .ms-auto {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.25rem;
+
+    @media (width < 768px) {
+      column-gap: 0.5rem;
     }
   }
   /* The filters are beside the list, and below it on a narrow screen. */
