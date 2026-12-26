@@ -19,6 +19,8 @@
 <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/flatpickr.min.css') }}">
 <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
 <link rel="stylesheet" href="{{ theme_url('css/icons.css') }}">
+<link rel="stylesheet" href="{{ theme_url('css/widgets-compat.css') }}">
+<link rel="stylesheet" href="{{ theme_url('css/sqladmin-widgets.css') }}">
 {% if theme_config.css %}<style>{{ theme_config.css }}</style>{% endif %}
 {% endblock %}
 {% block tail_js %}

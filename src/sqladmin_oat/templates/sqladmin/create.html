@@ -1,2 +1,8 @@
 {% extends "sqladmin_core/create.html" %}
 {% set theme_page = "create" %}
+{% block head_css %}
+{{ super() }}
+{# Again, after the stylesheets of the editors in this form #}
+<link rel="stylesheet" href="{{ theme_url('css/widgets-compat.css') }}">
+<link rel="stylesheet" href="{{ theme_url('css/sqladmin-widgets.css') }}">
+{% endblock %}

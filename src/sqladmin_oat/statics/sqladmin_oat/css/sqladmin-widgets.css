@@ -1,0 +1,215 @@
+/* What is in no layer: corrections to sqladmin's `main.css`, and the editors that sqladmin loads from other servers.
+   Only `--tblr-*` tokens. */
+.required-label.required-label {
+  &::before {
+    content: none;
+  }
+  &::after {
+    content: " *";
+    color: var(--tblr-danger);
+  }
+}
+.autoresize-textarea.autoresize-textarea {
+  min-height: 2.25rem;
+}
+.chars-count-label {
+  font-size: 0.8125rem;
+  color: var(--tblr-secondary-color);
+
+  &.warning {
+    color: var(--tblr-danger);
+  }
+}
+.filter-sidebar-col.filter-sidebar-col {
+  width: 17rem;
+
+  @media (width < 992px) {
+    width: 100%;
+  }
+}
+/* The real input is hidden, so its label shows the focus. */
+.import-csv-file-input:focus-visible + .btn {
+  outline: 2px solid var(--tblr-focus-border-color);
+  outline-offset: 2px;
+}
+
+/* sqladmin marks the hidden field, not one around it. */
+.is-invalid + .select2-container .select2-selection.select2-selection {
+  border-color: var(--tblr-danger);
+}
+
+/* ---- CKEditor 5 has tokens. Its script adds them to `:root` after this file. ---- */
+:root:root {
+  --ck-font-face: inherit;
+  --ck-border-radius: var(--tblr-border-radius);
+  --ck-color-text: var(--tblr-body-color);
+  --ck-color-base-background: var(--tblr-bg-forms);
+  --ck-color-base-foreground: var(--tblr-bg-surface);
+  --ck-color-base-border: var(--tblr-border-color-active);
+  --ck-color-base-text: var(--tblr-body-color);
+  --ck-color-base-active: var(--tblr-link-color);
+  --ck-color-base-active-focus: var(--tblr-link-color);
+  --ck-color-base-error: var(--tblr-danger);
+  --ck-color-focus-border: var(--tblr-focus-border-color);
+  --ck-color-focus-outer-shadow: var(--tblr-focus-ring-color);
+  --ck-color-shadow-drop: transparent;
+  --ck-color-shadow-inner: transparent;
+  --ck-color-toolbar-background: var(--tblr-bg-surface);
+  --ck-color-toolbar-border: var(--tblr-border-color-active);
+  --ck-color-panel-background: var(--tblr-bg-surface);
+  --ck-color-panel-border: var(--tblr-border-color);
+  --ck-color-dropdown-panel-background: var(--tblr-bg-surface);
+  --ck-color-dropdown-panel-border: var(--tblr-border-color);
+  --ck-color-list-background: var(--tblr-bg-surface);
+  --ck-color-list-button-hover-background: var(--tblr-active-bg);
+  --ck-color-list-button-on-background: var(--tblr-active-bg);
+  --ck-color-list-button-on-background-focus: var(--tblr-active-bg);
+  --ck-color-list-button-on-text: var(--tblr-body-color);
+  --ck-color-button-default-hover-background: var(--tblr-active-bg);
+  --ck-color-button-default-active-background: var(--tblr-active-bg);
+  --ck-color-button-on-background: var(--tblr-active-bg);
+  --ck-color-button-on-hover-background: var(--tblr-active-bg);
+  --ck-color-button-on-active-background: var(--tblr-active-bg);
+  --ck-color-button-on-color: var(--tblr-link-color);
+  --ck-color-button-save: var(--tblr-success);
+  --ck-color-button-cancel: var(--tblr-danger);
+  --ck-color-input-background: var(--tblr-bg-forms);
+  --ck-color-input-border: var(--tblr-border-color-active);
+  --ck-color-input-text: var(--tblr-body-color);
+  --ck-color-labeled-field-label-background: var(--tblr-bg-surface);
+  --ck-color-split-button-hover-background: var(--tblr-active-bg);
+  --ck-color-split-button-hover-border: var(--tblr-border-color);
+  --ck-color-tooltip-background: var(--tblr-body-color);
+  --ck-color-tooltip-text: var(--tblr-body-bg);
+  --ck-color-link-default: var(--tblr-link-color);
+}
+/* The buttons are plain ones, which the theme styles too. */
+.ck.ck :is(.ck-button, .ck-splitbutton__arrow) {
+  gap: 0;
+  font-weight: inherit;
+  line-height: 1;
+}
+
+/* ---- TinyMCE 6. The rest is in `widgets-compat.css`. ---- */
+.tox.tox.tox-tinymce :is(.tox-menubar, .tox-statusbar) {
+  color: var(--tblr-secondary-color);
+  background: var(--tblr-bg-surface);
+  border-color: var(--tblr-border-color);
+
+  .tox-mbtn {
+    color: var(--tblr-body-color);
+
+    &:is(:hover, :focus, .tox-mbtn--active):not(:disabled) {
+      background: var(--tblr-active-bg);
+    }
+  }
+  :is(a, .tox-statusbar__path-item, .tox-statusbar__wordcount) {
+    color: inherit;
+  }
+  svg {
+    fill: currentColor;
+  }
+}
+
+/* The JSON editor fills the frame that sqladmin puts around it. */
+div:has(> .jsoneditor) {
+  display: grid;
+}
+
+/* ---- Quill ---- */
+:is(.ql-toolbar, .ql-container).ql-snow.ql-snow {
+  font-family: inherit;
+  color: var(--tblr-body-color);
+  border-color: var(--tblr-border-color-active);
+}
+.ql-toolbar.ql-snow.ql-snow {
+  background-color: var(--tblr-bg-surface);
+  border-radius: var(--tblr-border-radius) var(--tblr-border-radius) 0 0;
+}
+.ql-container.ql-snow.ql-snow {
+  /* Not as high as the cell: the bar above it is in the cell too. */
+  height: auto;
+  background-color: var(--tblr-bg-forms);
+  border-radius: 0 0 var(--tblr-border-radius) var(--tblr-border-radius);
+}
+.ql-snow.ql-snow.ql-snow {
+  button,
+  .ql-picker {
+    min-block-size: 0;
+    color: var(--tblr-body-color);
+    background: none;
+    border: 0;
+  }
+  .ql-stroke {
+    stroke: currentColor;
+  }
+  :is(.ql-fill, .ql-stroke.ql-fill) {
+    fill: currentColor;
+  }
+  :is(button, .ql-picker-label, .ql-picker-item):is(:hover, :focus, .ql-active, .ql-selected) {
+    color: var(--tblr-link-color);
+  }
+  :is(.ql-picker-options, .ql-tooltip) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-surface);
+    border-color: var(--tblr-border-color);
+    box-shadow: var(--tblr-box-shadow-dropdown);
+  }
+  .ql-tooltip {
+    z-index: 1;
+
+    input[type="text"] {
+      color: var(--tblr-body-color);
+      background-color: var(--tblr-bg-forms);
+      border-color: var(--tblr-border-color-active);
+    }
+  }
+  a {
+    color: var(--tblr-link-color);
+  }
+}
+
+/* ---- Summernote is written for Bootstrap 4 ---- */
+.note-editor.note-frame.card {
+  gap: 0;
+  padding: 0;
+  overflow: visible;
+  background-color: var(--tblr-bg-forms);
+  border: 1px solid var(--tblr-border-color-active);
+  border-radius: var(--tblr-border-radius);
+  box-shadow: none;
+
+  > .note-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.375rem;
+    margin: 0;
+    background-color: var(--tblr-bg-surface);
+    border-block-end: 1px solid var(--tblr-border-color);
+    border-radius: var(--tblr-border-radius) var(--tblr-border-radius) 0 0;
+  }
+  .note-btn-group {
+    gap: 0;
+    margin: 0;
+  }
+  .note-btn {
+    min-block-size: 0;
+    padding: 0.375rem 0.5rem;
+    color: var(--tblr-body-color);
+    background: none;
+    border-color: transparent;
+
+    &:is(:hover, :focus, .active) {
+      background-color: var(--tblr-active-bg);
+    }
+  }
+  .note-editing-area :is(.note-editable, .note-codable) {
+    color: var(--tblr-body-color);
+    background-color: var(--tblr-bg-forms);
+  }
+  .note-statusbar {
+    background-color: var(--tblr-bg-surface-secondary);
+    border-color: var(--tblr-border-color);
+  }
+}
