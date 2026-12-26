@@ -7,6 +7,7 @@
   const prefersDark = matchMedia('(prefers-color-scheme: dark)');
   // The choice, if the browser refuses to store it. It then lasts until the next page.
   let unsaved = null;
+  let printing = false;
 
   const read = (key) => {
     try {
@@ -25,7 +26,7 @@
   };
   const applyScheme = () => {
     const choice = colorScheme === 'auto' ? unsaved || read(SCHEME) || 'auto' : colorScheme;
-    const dark = choice === 'dark' || (choice !== 'light' && prefersDark.matches);
+    const dark = !printing && (choice === 'dark' || (choice !== 'light' && prefersDark.matches));
     root.dataset.theme = choice;
     root.classList.toggle('dark', dark);
     // For stylesheets that are written for Bootstrap
@@ -43,6 +44,13 @@
     saveScheme(event.detail);
     applyScheme();
   });
+  // Paper is white.
+  for (const type of ['beforeprint', 'afterprint']) {
+    addEventListener(type, () => {
+      printing = type === 'beforeprint';
+      applyScheme();
+    });
+  }
   // Another window
   addEventListener('storage', (event) => {
     if (event.key === SCHEME) applyScheme();

@@ -33,8 +33,10 @@ const ICON = `display: inline-block;
   inline-size: 1.15em;
   block-size: 1.15em;
   vertical-align: -0.2em;
-  background-color: currentColor;
-  mask: var(--lu, linear-gradient(#0000, #0000)) center / contain no-repeat;`;
+  background-color: var(--lu-colour, currentColor);
+  mask: var(--lu, linear-gradient(#0000, #0000)) center / contain no-repeat;
+  print-color-adjust: exact;
+  forced-color-adjust: none;`;
 
 function picture(name) {
   const file = join(modules, 'lucide-static/icons', `${name}.svg`);
@@ -62,6 +64,12 @@ function buildIcons() {
 @layer base {
 .lu {
   ${ICON}
+}
+/* The picture is a background, which forced colours would replace. */
+@media (forced-colors: active) {
+  :root { --lu-colour: CanvasText; }
+  a { --lu-colour: LinkText; }
+  button { --lu-colour: ButtonText; }
 }
 }
 :is(.fa, .fas, .fa-solid):is(${Object.keys(core).map((name) => `.${name}`).join(', ')})::before {
