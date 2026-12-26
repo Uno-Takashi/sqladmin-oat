@@ -918,7 +918,7 @@
   .row:is(.row-cards, [class*=" g-"]) {
     row-gap: var(--_g);
   }
-  .row-deck > * {
+  .row-deck > :is(.col, [class*="col-"]) {
     display: flex;
     align-items: stretch;
 

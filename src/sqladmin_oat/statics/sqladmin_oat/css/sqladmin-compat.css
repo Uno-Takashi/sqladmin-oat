@@ -205,13 +205,6 @@
     inline-size: 100%;
     max-inline-size: none;
   }
-  /* Only columns are as high as their neighbours. */
-  .row-deck > .container-fluid {
-    display: block;
-  }
-  .row-deck > script {
-    display: none;
-  }
   .row > .alert {
     inline-size: calc(100% - var(--_g));
     margin-inline: calc(var(--_g) / 2);

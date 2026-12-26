@@ -30,6 +30,24 @@ def test_action_on_selected_rows(goto):
     expect(page.locator(".toast.show")).to_have_count(0)
 
 
+def test_everything_on_the_page_of_a_record_can_be_clicked(goto):
+    page = goto("book/details/2")
+    controls = page.locator("a:visible:not(.skip-link), button:visible, summary:visible")
+    assert controls.count() > 15
+    for control in controls.all():
+        control.click(trial=True)
+    page.locator(".card-footer").get_by_role("link", name="Edit").click()
+    expect(page).to_have_url(re.compile("/book/edit/2$"))
+
+
+def test_delete_from_the_page_of_a_record(goto):
+    page = goto("tag/details/2")
+    page.locator(".card-footer").get_by_role("link", name="Delete").click()
+    page.locator("#modal-delete-button").click()
+    page.wait_for_url(re.compile("/tag/list"))
+    expect(rows(page)).to_have_count(3)
+
+
 def test_search_and_reset(goto):
     page = goto("book/list")
     page.fill("#search-input", "kokoro")

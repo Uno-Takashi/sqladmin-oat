@@ -1,4 +1,4 @@
-"""Every state of the screenshots: it can be reached, no script fails, and axe finds nothing new.
+"""Every state of the screenshots: no script fails, nothing covers a control, and axe finds nothing new.
 
 axe checks what can be checked automatically of WCAG 2.1, levels A and AA.
 """
@@ -37,6 +37,29 @@ CALM = """async () => {
 }"""
 
 
+# Controls with something else at their centre, unless it has opened above the page and can be seen. On a phone, the bar
+# of the JSON editor is too narrow for its own buttons.
+COVERED = """() => {
+    const opened = '.modal.show, .modal-backdrop, .dropdown-menu.show, .select2-dropdown, .flatpickr-calendar, aside';
+    const isVisible = (element) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    const ignored = ':disabled, .disabled, [inert], .skip-link, .jsoneditor-menu';
+    const covered = [];
+    for (const control of document.querySelectorAll('a, button, summary, input, select, textarea')) {
+        if (!isVisible(control) || control.closest(ignored)) continue;
+        control.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+        const [{ x, y, width, height }] = control.getClientRects();
+        // A widget keeps the real field as a single point.
+        if (width <= 1) continue;
+        const top = document.elementFromPoint(x + width / 2, y + height / 2);
+        const isFree = control.contains(top) || top?.contains(control) || top?.closest('label')?.contains(control);
+        if (!isFree && !(top?.closest(opened) && isVisible(top))) {
+            covered.push([control.outerHTML.slice(0, 80), top?.outerHTML.slice(0, 80)]);
+        }
+    }
+    return covered;
+}"""
+
+
 def problems(page) -> list[tuple[str, str]]:
     page.wait_for_load_state("load")
     page.evaluate(CALM)
@@ -66,3 +89,4 @@ def test_state(request, watched, server, name, scheme, width):
         act(watched)
     assert watched.evaluate("document.documentElement.scrollWidth") <= width
     assert problems(watched) == []
+    assert watched.evaluate(COVERED) == []
