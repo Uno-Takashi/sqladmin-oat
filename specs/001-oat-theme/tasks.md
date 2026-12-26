@@ -34,4 +34,4 @@ Each phase is one or two pull requests.
 
 - [x] T012 README, docs/ and pictures
 - [x] T013 Package check in scripts/check_package.py
-- [ ] T014 Release workflow and project skills
+- [x] T014 Release workflow and project skills
