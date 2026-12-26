@@ -8,6 +8,9 @@ applications, built on [Oat UI](https://oat.ink/), a very small library that sty
 
 ![A list with filters and a menu](docs/images/list.png)
 
+**[Look at the preview](https://uno-takashi.github.io/sqladmin-oat/)**: the example as static pages, in all languages of
+sqladmin.
+
 - **One line.** `OatTheme().install(admin)`. Views, forms, actions, login and permissions stay as they are.
 - **sqladmin only.** No other Python dependency, and no Node.js in your project: the stylesheets are in the package.
 - **Light and dark.** The page follows the system, and each user can choose. It has its colours before it is drawn.
