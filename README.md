@@ -56,7 +56,7 @@ theme = OatTheme(accent="teal", base="slate", radius="0.5rem")
 - [Options](docs/options.md): colours, corners, colour scheme, icons
 - [How it works](docs/stylesheets.md): the stylesheets, and how another theme can use them
 - [Limits](docs/limits.md): what looks different or is not included
-- [Development](docs/development.md): the Dev Container, tests, architecture
+- [Development](docs/development.md): the Dev Container, tests, architecture, releases
 - [Changelog](CHANGELOG.md)
 
 ## Licence
