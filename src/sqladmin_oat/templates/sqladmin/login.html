@@ -1,0 +1,27 @@
+{% extends "sqladmin_oat/shell.html" %}
+{% block logout %}{% endblock %}
+{% block sidebar %}{% endblock %}
+{% block main %}
+<form class="login card" action="{{ url_for('admin:login') }}" method="POST">
+  {% if admin.logo_url %}<img src="{{ admin.logo_url }}" class="login-logo" alt="">{% endif %}
+  <h1>{{ _("Login to %(title)s", title=admin.title) }}</h1>
+  {% if error %}<div class="alert alert-danger" role="alert"><i class="lu lu-circle-alert" aria-hidden="true"></i>{{ error }}</div>{% endif %}
+  <div>
+    <label for="username">{{ _("Username") }}</label>
+    <input type="text" id="username" name="username" autocomplete="username"{% if error %} aria-invalid="true"{% endif %}>
+  </div>
+  <div>
+    <label for="password">{{ _("Password") }}</label>
+    <div class="password-field">
+      <input type="password" id="password" name="password" autocomplete="current-password"
+        {%- if error %} aria-invalid="true"{% endif %}>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-password-toggle aria-controls="password"
+        aria-pressed="false" aria-label="{{ theme_text('Show password') }}">
+        <i class="lu lu-eye" aria-hidden="true"></i>
+        <i class="lu lu-eye-off" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-primary">{{ _("Login") }}</button>
+</form>
+{% endblock %}

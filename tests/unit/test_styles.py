@@ -38,6 +38,7 @@ def test_no_colour_is_written_down(name):
 def test_the_order_of_the_layers():
     """The stylesheet of an application is in no layer, so it wins without `!important`."""
     assert "@layer compat" in read("tabler-compat.css")
+    assert "@layer admin" in read("theme.css")
 
 
 def test_a_class_name_is_in_one_of_the_two_files():

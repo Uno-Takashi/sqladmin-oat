@@ -1,0 +1,25 @@
+{# The card on a page of a model has a title that can be seen, so the heading of the page is for screen readers. #}
+{% if model_view is defined and can_list is defined %}
+<h1 class="visually-hidden">{{ model_view.name_plural }}</h1>
+{% elif model_view is defined %}
+<nav aria-label="{{ theme_text('Breadcrumbs') }}">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{{ url_for('admin:list', identity=model_view.identity) }}">{{ model_view.name_plural }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">
+      {%- if model is defined %}{{ get_object_identifier(model) }}
+      {%- elif theme_page == "edit" %}{{ _("Edit %(name)s", name=model_view.name) }}
+      {%- else %}{{ _("New %(name)s", name=model_view.name) }}{% endif -%}
+    </li>
+  </ol>
+</nav>
+<h1 class="visually-hidden">
+  {%- if model is defined %}{{ model_view.name }} {{ get_object_identifier(model) }}
+  {%- elif theme_page == "edit" %}{{ _("Edit %(name)s", name=model_view.name) }}
+  {%- else %}{{ _("New %(name)s", name=model_view.name) }}{% endif -%}
+</h1>
+{% elif title %}
+<h1>{{ title }}</h1>
+{% if subtitle %}<p class="page-pretitle">{{ subtitle }}</p>{% endif %}
+{% else %}
+<h1 class="visually-hidden">{{ admin.title }}</h1>
+{% endif %}

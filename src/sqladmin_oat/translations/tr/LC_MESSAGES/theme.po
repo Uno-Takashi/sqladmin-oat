@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Breadcrumbs"
+msgstr "Sayfa yolu"
+
+msgid "Colour scheme"
+msgstr "Renk düzeni"
+
+msgid "Dark"
+msgstr "Koyu"
+
+msgid "Light"
+msgstr "Açık"
+
+msgid "Main navigation"
+msgstr "Ana gezinme"
+
+msgid "Show password"
+msgstr "Parolayı göster"
+
+msgid "Skip to main content"
+msgstr "Ana içeriğe geç"
+
+msgid "System"
+msgstr "Sistem"
+
+msgid "Toggle navigation"
+msgstr "Gezinmeyi göster veya gizle"

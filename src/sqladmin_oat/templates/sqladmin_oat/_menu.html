@@ -1,0 +1,33 @@
+{# The menu in Oat's markup: plain links, <details> for categories, `aria-current` for the open page. #}
+{% macro _label(item) -%}
+{% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% endif %}<span>{{ item.display_name }}</span>
+{%- endmacro %}
+
+{% macro _link(item, request) %}
+<li><a href="{{ item.url(request) }}"{% if item.is_active(request) %} aria-current="page"{% endif %}>{{ _label(item) }}</a></li>
+{% endmacro %}
+
+{% macro _category(item, request) %}
+<li>
+  <details data-menu-category="{{ item.name }}"{% if item.is_active(request) %} open{% endif %}>
+    <summary>{{ _label(item) }}</summary>
+    <ul>
+      {% for child in item.children if child.is_visible(request) and child.is_accessible(request) %}
+      {{ _link(child, request) }}
+      {% endfor %}
+    </ul>
+  </details>
+</li>
+{% endmacro %}
+
+{% macro display_menu(menu, request) %}
+<ul>
+  {% for item in menu.items if item.is_visible(request) and item.is_accessible(request) %}
+  {% if item.type_ == "Category" %}
+  {{ _category(item, request) }}
+  {% else %}
+  {{ _link(item, request) }}
+  {% endif %}
+  {% endfor %}
+</ul>
+{% endmacro %}
