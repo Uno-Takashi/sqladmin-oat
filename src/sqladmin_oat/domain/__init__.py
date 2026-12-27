@@ -1,1 +1,1 @@
-"""Theme options, colours and tokens in plain Python. The same as in the other themes of the family."""
+"""What the options of the theme mean. Nothing here knows sqladmin."""
