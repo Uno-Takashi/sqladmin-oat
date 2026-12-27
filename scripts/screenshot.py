@@ -7,6 +7,7 @@ The browser tests go through the same states.
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import threading
@@ -88,8 +89,10 @@ def serve(themed: bool = True) -> str:
 
 
 def is_problem(message: ConsoleMessage) -> bool:
-    # Some states are pages that answer with an error on purpose.
-    return message.type == "error" and "Failed to load resource" not in message.text
+    # Some states are pages that answer with an error on purpose. The status is what Firefox says of a font when the
+    # page was left before it had loaded; a missing one has another.
+    known = r"Failed to load resource|status=2152398850"
+    return message.type == "error" and not re.search(known, message.text)
 
 
 def is_missing(answer: Response) -> bool:
