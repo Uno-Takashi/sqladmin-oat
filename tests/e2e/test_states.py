@@ -10,7 +10,7 @@ from axe_playwright_python.sync_playwright import Axe
 from states import ON_MOBILE, STATES
 
 OPTIONS = {"runOnly": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"], "resultTypes": ["violations"]}
-# Rule and element. All of it is markup of sqladmin or of a widget, and fails with sqladmin's own look too.
+# Rule and element. Each is markup of sqladmin or of a widget, see `test_sqladmin_has_the_known_problems_too`.
 KNOWN = {
     "aria-allowed-attr": r"^\.tox-",
     "aria-command-name": r"^\.ql-picker",
@@ -83,20 +83,32 @@ BRIGHTNESS = """(selector) => {
 }"""
 
 
-def problems(page) -> list[tuple[str, str]]:
+def problems(page) -> list[dict]:
+    """What axe finds: the rule, the element and its markup."""
     page.wait_for_load_state("load")
     page.evaluate(CALM)
-    found = [
-        (violation["id"], " ".join(map(str, node["target"])))
+    return [
+        {"rule": violation["id"], "element": " ".join(map(str, node["target"])), "html": node["html"]}
         for violation in Axe().run(page, options=OPTIONS).response["violations"]
         for node in violation["nodes"]
     ]
-    return [(rule, element) for rule, element in found if not re.search(KNOWN.get(rule, "(?!)"), element)]
+
+
+# The name of an element, its id and its name in a form. The theme may add classes.
+SIGNATURE = re.compile(r'<([\w-]+)(?=(?:[^>]*? id="([^"]*)")?)(?=(?:[^>]*? name="([^"]*)")?)')
+
+
+def is_known(problem: dict) -> bool:
+    return bool(re.search(KNOWN.get(problem["rule"], "(?!)"), problem["element"]))
+
+
+def marks(name: str) -> list:
+    return [pytest.mark.cdn] if name == "editors" else []
 
 
 # The same as in the pictures: the sidebar is always open on a wide window.
 CASES = [
-    pytest.param(name, width, marks=[pytest.mark.cdn] if name == "editors" else [])
+    pytest.param(name, width, marks=marks(name))
     for width in (1280, 390)
     for name in STATES
     if (name in ON_MOBILE if width == 390 else name != "sidebar")
@@ -118,8 +130,31 @@ def test_state(request, watched, server, name, scheme, width):
     if act:
         act(watched)
     assert watched.evaluate("document.documentElement.scrollWidth") <= width
-    assert problems(watched) == []
+    assert [problem for problem in problems(watched) if not is_known(problem)] == []
     assert watched.evaluate(COVERED) == []
     surfaces = watched.evaluate(BRIGHTNESS, SURFACES)
     assert surfaces
     assert [surface for surface in surfaces if (surface[1] < 0.5) != (scheme == "dark")] == []
+
+
+# sqladmin has no button for the menu, and none for the language in the bar.
+PLAIN = [pytest.param(name, marks=marks(name)) for name in STATES if name not in ("sidebar", "language")]
+
+
+@pytest.mark.parametrize("name", PLAIN)
+def test_sqladmin_has_the_known_problems_too(request, browser, name):
+    """`KNOWN` hides nothing that comes from the theme."""
+    if browser.browser_type.name != "chromium":
+        pytest.skip("axe finds the same in every browser.")
+    if name == "editors":
+        request.getfixturevalue("cdn")
+    path, act = STATES[name]
+
+    def found(goto: str) -> set[tuple[str, ...]]:
+        page = request.getfixturevalue(goto)(path)
+        if act:
+            act(page)
+        return {(problem["rule"], *SIGNATURE.match(problem["html"]).groups()) for problem in problems(page)}
+
+    ours = found("goto")
+    assert ours - found("goto_plain") == set()

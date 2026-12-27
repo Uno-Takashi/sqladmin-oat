@@ -7,17 +7,20 @@ import os
 import re
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 
 import pytest
 import uvicorn
 from app import build_app
 from playwright.sync_api import Browser, ConsoleMessage, Error, Page, Response, Route, expect, sync_playwright
+from starlette.applications import Starlette
 
 BROWSER = os.environ.get("E2E_BROWSER", "chromium")
 # Milliseconds. Several browsers at once are slow.
 PATIENCE = 8_000 if BROWSER == "chromium" else 20_000
 expect.set_options(timeout=PATIENCE)
+CONTEXT = {"viewport": {"width": 1280, "height": 800}, "locale": "en", "reduced_motion": "reduce"}
 
 
 def pytest_collection_modifyitems(items):
@@ -36,10 +39,9 @@ def browser():
         browser.close()
 
 
-@pytest.fixture
-def server():
-    """The address of the example, with its first data."""
-    server = uvicorn.Server(uvicorn.Config(build_app(), port=0, log_level="critical"))
+@contextmanager
+def running(app: Starlette) -> Iterator[str]:
+    server = uvicorn.Server(uvicorn.Config(app, port=0, log_level="critical"))
     thread = threading.Thread(target=server.run)
     thread.start()
     while not server.started:
@@ -48,6 +50,13 @@ def server():
     server.should_exit = True
     server.force_exit = True
     thread.join()
+
+
+@pytest.fixture
+def server():
+    """The address of the example, with its first data."""
+    with running(build_app()) as address:
+        yield address
 
 
 def is_problem(message: ConsoleMessage) -> bool:
@@ -81,20 +90,25 @@ def cdn_files() -> dict[str, dict]:
     return {}
 
 
+@contextmanager
+def loading_once(page: Page, files: dict[str, dict]) -> Iterator[None]:
+    def answer(route: Route) -> None:
+        url = route.request.url
+        if url not in files:
+            files[url] = load(route)
+        route.fulfill(**files[url])
+
+    page.route(re.compile("^https://"), answer)
+    yield
+    page.wait_for_load_state()
+    page.unroute_all(behavior="ignoreErrors")
+
+
 @pytest.fixture
 def cdn(watched: Page, cdn_files: dict[str, dict]):
     """Loads each file of the editors once. Without its stylesheet an editor shows axe what it normally hides."""
-
-    def answer(route: Route) -> None:
-        url = route.request.url
-        if url not in cdn_files:
-            cdn_files[url] = load(route)
-        route.fulfill(**cdn_files[url])
-
-    watched.route(re.compile("^https://"), answer)
-    yield
-    watched.wait_for_load_state()
-    watched.unroute_all(behavior="ignoreErrors")
+    with loading_once(watched, cdn_files):
+        yield
 
 
 @pytest.fixture
@@ -103,7 +117,7 @@ def watched(browser: Browser, server: str):
 
     It needs `server`, because the server has to be there until the page is closed.
     """
-    context = browser.new_context(viewport={"width": 1280, "height": 800}, locale="en", reduced_motion="reduce")
+    context = browser.new_context(**CONTEXT)
     page = context.new_page()
     problems: list[str] = []
     page.on("pageerror", lambda error: problems.append(f"{error}"))
@@ -119,20 +133,35 @@ def watched(browser: Browser, server: str):
     assert problems == []
 
 
+def signed_in(page: Page, server: str) -> Callable[..., Page]:
+    page.goto(f"{server}/admin/login")
+    page.fill("[name=username]", "admin")
+    page.fill("[name=password]", "admin")
+    page.click("form [type=submit]")
+    page.wait_for_url(f"{server}/admin/")
+
+    def goto(path: str = "") -> Page:
+        page.goto(f"{server}/admin/{path}")
+        return page
+
+    return goto
+
+
 @pytest.fixture
 def goto(watched: Page, server: str) -> Callable[..., Page]:
     """`goto("book/list")` opens a page of the admin as the user "admin"."""
-    watched.goto(f"{server}/admin/login")
-    watched.fill("#username", "admin")
-    watched.fill("#password", "admin")
-    watched.click("form [type=submit]")
-    watched.wait_for_url(f"{server}/admin/")
+    return signed_in(watched, server)
 
-    def goto(path: str = "") -> Page:
-        watched.goto(f"{server}/admin/{path}")
-        return watched
 
-    return goto
+@pytest.fixture
+def goto_plain(browser: Browser, cdn_files: dict[str, dict]):
+    """The same with the look of sqladmin itself. The data are the first ones again."""
+    context = browser.new_context(**CONTEXT)
+    page = context.new_page()
+    page.set_default_timeout(PATIENCE)
+    with running(build_app(themed=False)) as address, loading_once(page, cdn_files):
+        yield signed_in(page, address)
+    context.close()
 
 
 # How well the text of an element can be read on everything that is behind it, as WCAG computes it
