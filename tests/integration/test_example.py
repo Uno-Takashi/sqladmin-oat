@@ -1,5 +1,7 @@
 """The example, which the screenshots and the browser tests use, answers on every page."""
 
+import re
+
 import pytest
 from app import build_app
 from starlette.testclient import TestClient
@@ -18,6 +20,16 @@ def example() -> TestClient:
 @pytest.mark.parametrize("path", PATHS)
 def test_every_page_answers(example, path):
     assert example.get(f"/admin/{path}").status_code == (404 if "9999" in path else 200)
+
+
+@pytest.mark.parametrize("path", ["note/create", "note/edit/1"])
+def test_the_stylesheets_of_the_editors_come_before_those_of_the_theme(example, path):
+    links = re.findall(r'<link[^>]* href="([^"]+)"', example.get(f"/admin/{path}").text)
+    editors = [place for place, link in enumerate(links) if "/cdn." in link]
+    widgets = {link for link in links if "widgets" in link}
+    assert editors
+    assert widgets
+    assert widgets <= set(links[editors[-1] :])
 
 
 def test_a_user_without_rights_sees_less(example):
