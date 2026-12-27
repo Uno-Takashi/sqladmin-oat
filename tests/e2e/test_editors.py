@@ -51,6 +51,20 @@ def test_the_colours_of_the_page(watched, opened, name, scheme):
     assert [node["html"] for violation in result.response["violations"] for node in violation["nodes"]] == []
 
 
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_menu_bar_looks_like_the_toolbar(watched, opened, scheme):
+    watched.emulate_media(color_scheme=scheme)
+    page = opened("TinyMCE, menu")
+    [menu, tools] = page.locator(".tox-menubar, .tox-toolbar-overlord").evaluate_all(BRIGHTNESS)
+    assert menu == tools
+    colour = "(control) => getComputedStyle(control).backgroundColor"
+    entry = page.locator(".tox-mbtn--active").evaluate(colour)
+    page.keyboard.press("Escape")
+    button = page.locator(".tox-tbtn[title=Bold]")
+    button.hover()
+    assert entry == button.evaluate(colour)
+
+
 def test_the_page_behind_a_dialog_is_darker(watched, opened):
     watched.emulate_media(color_scheme="dark")
     assert opened("TinyMCE, dialog").locator(".tox-dialog-wrap__backdrop").evaluate_all(BRIGHTNESS) == [0]
