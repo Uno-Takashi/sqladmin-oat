@@ -135,6 +135,39 @@ def test_a_fixed_colour_scheme_has_no_switch(make_admin, client, scheme):
     assert f'data-color-scheme="{scheme}"' in page
 
 
-def test_logo(make_admin):
-    page = TestClient(OatTheme().install(make_admin(logo_url="/logo.svg", title="Library")).app).get("/admin/").text
-    assert re.search(r'<img src="/logo.svg"[^>]*alt="Library"', page)
+def test_logo(make_admin, login):
+    options = {"logo_url": "/logo.svg", "logo_width": 120, "logo_height": 40, "title": "Library"}
+    client = TestClient(OatTheme().install(make_admin(authentication_backend=login, **options)).app)
+    assert re.search(r'<img src="/logo.svg"[^>]*alt=""', client.get("/admin/login").text)
+    page = client.post("/admin/login", data={"username": "a", "password": "right"}).text
+    [logo] = re.findall(r'<img src="/logo.svg"[^>]*>', page)
+    assert {'width="120"', 'height="40"', 'alt="Library"'} <= set(re.findall(r'[\w-]+="[^"]*"', logo))
+
+
+def test_a_category_in_the_menu(make_admin):
+    """It is open on its own pages, and has what the user may see."""
+
+    def view(title: str, **attributes) -> type[BaseView]:
+        async def page(self, request):
+            return await self.templates.TemplateResponse(request, "sqladmin/index.html")
+
+        route = expose(f"/{title.lower()}", identity=title.lower())(page)
+        return type(title, (BaseView,), {"name": title, "category": "Office", "page": route, **attributes})
+
+    admin = make_admin()
+    admin.add_view(view("Open"))
+    admin.add_view(view("Closed", is_accessible=lambda self, request: False))
+    admin.add_view(view("Hidden", is_visible=lambda self, request: False))
+    client = TestClient(OatTheme().install(admin).app)
+    for path, is_open in [("/admin/", False), ("/admin/open", True)]:
+        page = client.get(path).text
+        [category] = re.findall(r"<details.*?</details>", page, re.DOTALL)
+        assert category.startswith('<details data-menu-category="Office" open>') == is_open
+        assert re.findall(r'<a href="[^"]*(/admin/\w+)"', category) == ["/admin/open"]
+
+
+def test_each_admin_remembers_its_own_menu(make_admin):
+    """The browser keeps it under the address of the admin, as it does for sqladmin's own menu."""
+    for address in ("/staff", "/support"):
+        page = TestClient(OatTheme().install(make_admin(base_url=address)).app).get(f"{address}/").text
+        assert f'data-menu="{address}"' in page
