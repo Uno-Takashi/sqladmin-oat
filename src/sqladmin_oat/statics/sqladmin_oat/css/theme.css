@@ -157,8 +157,13 @@
       box-shadow: inset 2px 0 var(--primary);
     }
   }
-  /* Forced colours leave out shadows and backgrounds: the current entry, the arrow of a category and the focus. */
+  /* Forced colours leave out shadows and backgrounds: what is current, the arrow of a category and the focus. */
   @media (forced-colors: active) {
+    .page-item.active > .page-link {
+      color: HighlightText;
+      background-color: Highlight;
+      forced-color-adjust: none;
+    }
     #sidebar a[aria-current="page"] {
       border-inline-start: 0.25rem solid Highlight;
     }

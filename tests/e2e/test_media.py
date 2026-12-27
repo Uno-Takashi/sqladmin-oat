@@ -55,6 +55,20 @@ def test_a_dark_page_is_light_on_paper(goto):
     assert page.locator("html").get_attribute("data-bs-theme") == "dark"
 
 
+def test_the_text_in_tinymce_is_dark_on_paper(goto):
+    page = goto("note/edit/1")
+    text = page.frame_locator(".tox-edit-area iframe").locator("body")
+    colour = "(body) => getComputedStyle(body).color"
+    page.emulate_media(color_scheme="light")
+    page.wait_for_timeout(300)
+    light = text.evaluate(colour)
+    page.emulate_media(color_scheme="dark")
+    expect(text).not_to_have_css("color", light)
+    # The browser only changes the medium after this event.
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert text.evaluate(colour) == light
+
+
 def test_the_browser_says_when_it_prints(goto):
     page = goto("book/list")
     only(page, "chromium")
@@ -155,6 +169,19 @@ def test_the_current_entry_of_the_menu_can_be_seen_in_forced_colours(forced):
     current = page.screenshot(clip=edge)
     entry.evaluate("(entry) => entry.removeAttribute('aria-current')")
     assert page.screenshot(clip=edge) != current
+
+
+def test_the_number_of_the_page_can_be_seen_in_forced_colours(forced):
+    page = forced("book/list")
+    colours = """(link) => {
+        const filled = document.createElement('i');
+        filled.style = 'color: HighlightText; background: Highlight; forced-color-adjust: none';
+        const colours = (element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor];
+        link.before(filled);
+        return [colours(link), colours(filled)];
+    }"""
+    current, filled = page.locator(".page-item.active > .page-link").evaluate(colours)
+    assert current == filled
 
 
 @pytest.mark.parametrize(

@@ -147,6 +147,18 @@ def test_the_drawer_closes_by_a_click_on_a_link(phone):
     expect(toggle).to_have_attribute("aria-expanded", "false")
 
 
+def test_the_drawer_closes_when_the_focus_leaves_it(phone):
+    page, toggle, link = phone
+    toggle.click()
+    page.locator("#sidebar a").last.focus()
+    # The first one may leave the page.
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    expect(link).not_to_be_in_viewport()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(page.locator("#sidebar :focus")).to_have_count(0)
+
+
 def test_the_drawer_is_closed_after_turning_the_phone(phone):
     page, toggle, link = phone
     toggle.click()
