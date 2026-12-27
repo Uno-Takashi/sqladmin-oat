@@ -175,7 +175,7 @@
   .card-title {
     font-size: var(--text-6);
   }
-  /* Text that core leaves without a size: Tabler has 14px for a page, Oat 16px. */
+  /* The size of a page in Tabler. sqladmin has texts without a class for it. */
   main,
   .modal-content {
     font-size: var(--text-7);
@@ -186,7 +186,7 @@
     }
   }
 
-  /* ---- Oat's look for core's components ---- */
+  /* ---- Oat's look for the parts of a page ---- */
   .alert {
     border-width: 0;
     border-inline-start: var(--space-1) solid var(--_tone);
