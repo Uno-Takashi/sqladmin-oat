@@ -102,6 +102,7 @@ def test_the_notations_of_a_colour():
     pattern = r"^A value is (.*?)\. Anything else, (.*?), raises"
     [(accepted, refused)] = re.findall(pattern, text("options.md"), re.MULTILINE | re.DOTALL)
     examples = {"var": "--primary", "color": "srgb 1 0 0"}
+    assert "a `var()` without a fallback" in accepted
     accepted, refused = (re.findall(r"`([\w-]+)\(\)`", names) for names in (accepted, refused))
     assert accepted
     assert refused
@@ -110,3 +111,5 @@ def test_the_notations_of_a_colour():
     for name in refused:
         with pytest.raises(ThemeError):
             css_color(f"{name}(red, blue)")
+    with pytest.raises(ThemeError):
+        css_color("var(--primary, red)")

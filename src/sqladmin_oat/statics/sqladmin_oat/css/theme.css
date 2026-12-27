@@ -172,8 +172,21 @@
       box-shadow: inset 2px 0 var(--primary);
     }
   }
-  /* Forced colours leave out shadows and backgrounds: what is current, the arrow of a category and the focus. */
+  /* Forced colours leave out shadows and backgrounds: what is current, on or off, the arrow of a category and the focus. */
   @media (forced-colors: active) {
+    /* Those with `.form-check-input` are in `tabler-compat.css`. */
+    input:is([type="checkbox"], [type="radio"]) {
+      appearance: auto;
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+    input[role="switch"] {
+      inline-size: 1.125rem;
+      block-size: 1.125rem;
+    }
     .page-item.active > .page-link {
       color: HighlightText;
       background-color: Highlight;

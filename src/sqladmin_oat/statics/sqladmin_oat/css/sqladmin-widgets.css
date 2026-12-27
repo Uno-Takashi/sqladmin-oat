@@ -99,6 +99,10 @@
   min-block-size: 0;
   max-block-size: none;
 }
+/* Part of its button, not above the top bar of the page */
+.ck.ck.ck-dropdown .ck-dropdown__arrow {
+  z-index: 1;
+}
 
 /* ---- TinyMCE 6. The rest is in `widgets-compat.css`. ---- */
 .tox.tox.tox-tinymce .tox-statusbar {

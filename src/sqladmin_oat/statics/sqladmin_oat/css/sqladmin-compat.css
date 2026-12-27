@@ -69,7 +69,10 @@
   .alert-primary {
     --_tone: var(--tblr-link-color);
   }
-  .text-dark {
+  /* A filled badge keeps its own text, as with `.text-white` in `tabler-compat.css`. */
+  .text-dark:where(:not(.badge:is(
+    .bg-primary, .bg-success, .bg-danger, .bg-blue, .text-bg-primary, .text-bg-success, .text-bg-warning, .text-bg-danger
+  ))) {
     color: var(--tblr-body-color);
   }
   .text-light {
