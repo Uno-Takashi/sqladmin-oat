@@ -10,7 +10,7 @@ script stays, Tabler's stylesheet is left out, and compatibility styles give its
 
 ## Technical Context
 
-**Language/Version**: Python 3.10 to 3.14; JavaScript and CSS without a build step for our own files
+**Language/Version**: Python 3.10 to 3.15; JavaScript and CSS without a build step for our own files
 
 **Dependencies**: sqladmin 0.34. Vendored: @knadh/oat 1.1.1, Lucide 1.96. Development: uv, nox, ruff, Playwright, axe
 

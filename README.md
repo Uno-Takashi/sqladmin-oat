@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/Uno-Takashi/sqladmin-oat/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Uno-Takashi/sqladmin-oat/actions/workflows/ci.yml?query=branch%3Amain)
 [![PyPI](https://img.shields.io/pypi/v/sqladmin-oat)](https://pypi.org/project/sqladmin-oat/)
+[![Coverage](https://img.shields.io/endpoint?url=https://uno-takashi.github.io/sqladmin-oat/coverage/badge.json)](https://uno-takashi.github.io/sqladmin-oat/coverage/)
 
 A theme for [sqladmin](https://github.com/smithyhq/sqladmin), the admin for SQLAlchemy models in FastAPI and Starlette
 applications, built on [Oat UI](https://oat.ink/), a very small library that styles plain HTML.

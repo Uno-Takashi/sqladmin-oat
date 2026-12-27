@@ -1,5 +1,6 @@
 """The version matrix. `uv run nox` runs everything except the browsers."""
 
+import json
 import os
 import shutil
 from pathlib import Path
@@ -8,6 +9,10 @@ import nox
 
 nox.options.default_venv_backend = "uv"
 nox.options.sessions = ["lint", "tests", "lowest", "package"]
+
+PYTHON = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+NEWEST = "3.14"
+BROWSERS = ["chromium", "firefox", "webkit"]
 
 
 def install(session: nox.Session, *groups: str, resolution: str = "highest") -> None:
@@ -18,29 +23,58 @@ def install(session: nox.Session, *groups: str, resolution: str = "highest") -> 
     session.install(*nox.project.dependency_groups(project, *groups))
 
 
-@nox.session(python=["3.10", "3.11", "3.12", "3.13", "3.14"])
+@nox.session(python=PYTHON)
 def tests(session: nox.Session) -> None:
     install(session, "test")
-    session.run("pytest", "tests", "--ignore=tests/e2e", *session.posargs)
+    session.run(
+        *("pytest", "tests", "--ignore=tests/e2e", "--cov", "--cov-report=", *session.posargs),
+        env={"COVERAGE_FILE": f".coverage.{session.python}"},
+    )
 
 
-@nox.session(python="3.10")
+@nox.session(python=PYTHON[0])
 def lowest(session: nox.Session) -> None:
     """The oldest version of sqladmin that `pyproject.toml` allows."""
     install(session, "test", resolution="lowest-direct")
     session.run("pytest", "tests", "--ignore=tests/e2e", *session.posargs)
 
 
-@nox.session(python="3.14")
-@nox.parametrize("browser", ["chromium", "firefox", "webkit"])
-def e2e(session: nox.Session, browser: str) -> None:
-    """The scripts of sqladmin and of the theme in the engines of Chrome, Firefox and Safari."""
+@nox.session(python=NEWEST)
+def coverage(session: nox.Session) -> None:
+    """One report of all the versions that `tests` has run on, in `build/coverage`."""
+    folder = Path("build/coverage")
+    session.install("coverage>=7.10")
+    session.run("coverage", "combine", "--keep")
+    session.run("coverage", "html", "--quiet", "--directory", str(folder))
+    total = session.run("coverage", "report", "--format=total", silent=True).strip()
+    badge = {"schemaVersion": 1, "label": "coverage", "message": f"{total}%", "color": "brightgreen"}
+    (folder / "badge.json").write_text(json.dumps(badge), encoding="utf-8")
+    session.run("coverage", "report", "--fail-under=95")
+
+
+def run_browser(session: nox.Session, browser: str, *arguments: str) -> None:
     install(session, "test", "e2e")
     session.run("playwright", "install", *(["--with-deps"] if "CI" in os.environ else []), "--only-shell", browser)
-    session.run("pytest", "tests/e2e", "-n", "4", "--dist", "loadgroup", *session.posargs, env={"E2E_BROWSER": browser})
+    # Not more browsers than cores: pages would time out.
+    workers = ["-n", "auto", "--maxprocesses", "4", "--dist", "loadgroup"]
+    session.run("pytest", *workers, *arguments, *session.posargs, env={"E2E_BROWSER": browser})
 
 
-@nox.session(python="3.14")
+@nox.session(python=NEWEST)
+@nox.parametrize("browser", BROWSERS)
+def e2e(session: nox.Session, browser: str) -> None:
+    """The scripts of sqladmin and of the theme in the engines of Chrome, Firefox and Safari."""
+    run_browser(session, browser, "tests/e2e", "-m", "not cdn")
+
+
+@nox.session(python=NEWEST)
+@nox.parametrize("browser", BROWSERS)
+def editors(session: nox.Session, browser: str) -> None:
+    """The editors, which come from the servers of others."""
+    run_browser(session, browser, "tests/e2e", "-m", "cdn")
+
+
+@nox.session(python=NEWEST)
 def package(session: nox.Session) -> None:
     """The wheel with nothing but sqladmin, in an empty project. Argument: a wheel that is already built."""
     folder = Path(session.create_tmp())

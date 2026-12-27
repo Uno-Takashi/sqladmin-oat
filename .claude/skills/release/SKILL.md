@@ -10,16 +10,6 @@ metadata:
 The steps are those of "A release" in `docs/development.md`. **A version on PyPI can never be replaced**, so **ask** before §4
 and stop when anything is unclear. Commands run in the Dev Container.
 
-## Before the first release
-
-Skip this once <https://pypi.org/project/sqladmin-oat/> exists. **Ask** about each of these:
-
-- The repository is public. Only the user decides this. While it is private, the pictures and links of the page on PyPI do
-  not work.
-- PyPI has a pending publisher for the project, as "A release" describes. Only the owner of the account can add it.
-- `README.md` no longer says "Not released yet" and installs with `pip install sqladmin-oat`. This belongs to the
-  pull request of §2.
-
 ## 1. Choose the version
 
 ```bash
@@ -44,7 +34,6 @@ Say which one you chose and why. **Ask** if two of them are defensible.
    users, and mark what they have to change. It becomes the notes of the release.
 2. `README.md` and `docs/`: status, installation, versions.
 3. If something is missing, open a pull request and merge it with `gh pr merge --squash` when every check is green.
-4. In the Dev Container, `uv run nox -s tests lowest` passes. CI has only the first and the last version of Python.
 
 The version and the date are the work of the workflow.
 

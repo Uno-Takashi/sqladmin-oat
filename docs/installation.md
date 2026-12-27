@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | sqladmin | 0.34 |
-| Python | 3.10, 3.11, 3.12, 3.13, 3.14 |
+| Python | 3.10, 3.11, 3.12, 3.13, 3.14, 3.15 |
 
 sqladmin is the only dependency. The templates of sqladmin change in minor versions, so the package allows only the
 versions that it was tested with.

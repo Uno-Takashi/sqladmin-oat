@@ -95,7 +95,12 @@ def problems(page) -> list[tuple[str, str]]:
 
 
 # The same as in the pictures: the sidebar is always open on a wide window.
-CASES = [(name, 1280) for name in STATES if name != "sidebar"] + [(name, 390) for name in STATES if name in ON_MOBILE]
+CASES = [
+    pytest.param(name, width, marks=[pytest.mark.cdn] if name == "editors" else [])
+    for width in (1280, 390)
+    for name in STATES
+    if (name in ON_MOBILE if width == 390 else name != "sidebar")
+]
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])

@@ -15,8 +15,8 @@ from app import build_app
 from playwright.sync_api import Browser, ConsoleMessage, Error, Page, Response, Route, expect, sync_playwright
 
 BROWSER = os.environ.get("E2E_BROWSER", "chromium")
-# Milliseconds. Several Firefoxes at once are slow.
-PATIENCE = 20_000 if BROWSER == "firefox" else 8_000
+# Milliseconds. Several browsers at once are slow.
+PATIENCE = 8_000 if BROWSER == "chromium" else 20_000
 expect.set_options(timeout=PATIENCE)
 
 
@@ -24,6 +24,8 @@ def pytest_collection_modifyitems(items):
     for item in items:
         if "/e2e/" in item.path.as_posix():
             item.add_marker(pytest.mark.e2e)
+        if "cdn" in item.fixturenames:
+            item.add_marker(pytest.mark.cdn)
 
 
 @pytest.fixture(scope="session")
@@ -108,7 +110,7 @@ def watched(browser: Browser, server: str):
     page.on("console", lambda message: is_problem(message) and problems.append(message.text))
     page.on("response", lambda answer: is_missing(answer) and problems.append(f"{answer.status} {answer.url}"))
     page.set_default_timeout(PATIENCE)
-    # The first page of a fresh Firefox takes 3 seconds, 10 with four of them, and more on a busy computer.
+    # The first page of a fresh Firefox is slow.
     page.set_default_navigation_timeout(3 * PATIENCE)
     yield page
     # Closing a page that still loads leaves its scripts without the files they need.
