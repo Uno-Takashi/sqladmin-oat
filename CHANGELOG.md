@@ -11,11 +11,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - A page to which one goes back has the colour scheme and the menu that were chosen since. The buttons for the colour scheme also
   follow a choice in another window
 - The menu only remembers the categories that somebody opened, not the one of the open page
-- On a phone, the menu takes the focus when it opens, and it closes by a click on a link or beside it
+- On a phone, the menu takes the focus when it opens, and it closes by a click on a link or beside
+  it, and when the Tab key goes on to the page
 - A page on paper is as wide as the paper: the empty column of the menu had squeezed it. Icons are printed, and a dark page is
-  printed in the light colours
-- With the contrast themes of Windows, icons, switches, the current entry and the arrows of the menu, and the focus of a
-  field can be seen
+  printed in the light colours, also the text in TinyMCE
+- With the contrast themes of Windows, icons, switches, the current entry and the arrows of the menu, the number of the page,
+  and the focus of a field can be seen
 - An own subclass of `Admin` that puts its loader for templates around that of sqladmin has the theme too. An admin without the
   templates of sqladmin is a `ThemeError`
 - The page to edit a record is no longer called "New ..." when a project has a copy of `edit.html`, and an own page of a
