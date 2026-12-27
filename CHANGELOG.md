@@ -16,7 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - A page on paper is as wide as the paper: the empty column of the menu had squeezed it. Icons are printed, and a dark page is
   printed in the light colours, also the text in TinyMCE
 - With the contrast themes of Windows, icons, switches, the current entry and the arrows of the menu, the number of the page,
-  and the focus of a field can be seen
+  what is chosen in a list or a calendar, and the focus of a field can be seen
 - An own subclass of `Admin` that puts its loader for templates around that of sqladmin has the theme too. An admin without the
   templates of sqladmin is a `ThemeError`
 - The page to edit a record is no longer called "New ..." when a project has a copy of `edit.html`, and an own page of a
@@ -30,6 +30,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   second frame
 - The buttons with an arrow in the toolbar of CKEditor are no longer squeezed in a narrower window
 - The focus on the button that closes a dialog or a message can be seen
+- The focus in the search field and in the path of the JSON editor can be seen
 - With a light accent such as `lime` or `amber`, the text of a button under the pointer can be read, as with every accent
 - With a colour such as `yellow` as the base, quiet text can be read
 - In own pages, the text of `badge bg-success`, `badge bg-danger` and `badge bg-blue` can be read, that of `badge text-bg-primary`

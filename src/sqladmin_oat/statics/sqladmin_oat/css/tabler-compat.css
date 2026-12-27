@@ -48,6 +48,11 @@
   .card-footer {
     padding: 0.75rem 1rem;
     border-block-start: 1px solid var(--tblr-border-color);
+
+    &.d-flex {
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+    }
   }
   .card-link:hover {
     background-color: var(--tblr-active-bg);
@@ -497,18 +502,15 @@
     flex-wrap: wrap;
     gap: 0.25rem;
   }
-  .bg-primary {
+  :is(.bg-primary, .text-bg-primary) {
     color: var(--tblr-primary-fg);
     background-color: var(--tblr-primary);
   }
   .bg-primary-lt {
     background-color: color-mix(in srgb, var(--tblr-primary) 10%, transparent);
   }
-  :is(.text-bg-primary, .text-bg-success, .text-bg-danger) {
+  :is(.text-bg-success, .text-bg-danger) {
     color: var(--tblr-bg-surface);
-  }
-  .text-bg-primary {
-    background-color: var(--tblr-primary);
   }
   .text-bg-success {
     background-color: var(--tblr-success);
@@ -762,6 +764,8 @@
   }
   .pagination {
     display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
     margin: 0;
     padding: 0;
     list-style: none;

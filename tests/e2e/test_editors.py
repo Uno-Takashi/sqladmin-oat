@@ -66,6 +66,25 @@ def test_the_menu_bar_looks_like_the_toolbar(watched, opened, scheme):
     assert entry == button.evaluate(colour)
 
 
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_undo_looks_disabled_until_there_is_something_to_undo(watched, goto, cdn, scheme):
+    watched.emulate_media(color_scheme=scheme)
+    page = goto("note/edit/1")
+    page.wait_for_selector(".tox-tbtn")
+    # The toolbar of sqladmin has no "Undo". A project can have its own.
+    page.evaluate("""async () => {
+        const { id } = tinymce.activeEditor;
+        tinymce.remove();
+        await tinymce.init({ selector: `#${id}`, toolbar: 'undo' });
+    }""")
+    undo = page.locator(".tox-tbtn[title=Undo]")
+    expect(undo).to_have_attribute("aria-disabled", "true")
+    disabled = undo.screenshot()
+    page.frame_locator(".tox-edit-area iframe").locator("body").press_sequentially("New")
+    expect(undo).to_have_attribute("aria-disabled", "false")
+    assert undo.screenshot() != disabled
+
+
 def test_the_page_behind_a_dialog_is_darker(watched, opened):
     watched.emulate_media(color_scheme="dark")
     assert opened("TinyMCE, dialog").locator(".tox-dialog-wrap__backdrop").evaluate_all(BRIGHTNESS) == [0]
@@ -145,6 +164,20 @@ def test_the_text_in_tinymce_is_dark_on_paper(goto, cdn):
     # The browser only changes the medium after this event.
     page.evaluate("dispatchEvent(new Event('beforeprint'))")
     assert text.evaluate(colour) == light
+
+
+@pytest.mark.parametrize("name", [".jsoneditor-search input", ".jsoneditor-treepath"])
+def test_the_focus_in_the_json_editor_can_be_seen(goto, cdn, name):
+    page = goto("note/edit/1")
+    page.add_style_tag(content="* { caret-color: transparent !important; }")
+    control = page.locator(name).first
+    control.scroll_into_view_if_needed()
+    # A key first: the browser shows the focus to those who use the keyboard.
+    page.keyboard.press("Tab")
+    place = control.bounding_box()
+    before = page.screenshot(clip=place)
+    control.focus()
+    assert page.screenshot(clip=place) != before
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
