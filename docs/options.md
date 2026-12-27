@@ -43,8 +43,12 @@ The tokens are the CSS variables of Oat, without the two dashes: `background`, `
 `faint-foreground`, `accent`, `border`, `input`, `ring`, `danger`, `success`, `warning` and `info`. The theme adds
 `link` and `primary-hover`, the colour of a filled button under the pointer.
 
-A value is a CSS colour in any notation. In an own stylesheet they are `var(--primary)` and so on. The theme does not check
-whether text can be read on a colour that is set this way, and a name that is not in this list raises no error.
+A value is a CSS colour: a name such as `teal`, a hex colour, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`
+or `color()` with plain numbers, or another variable such as `var(--primary)`. Everything else is a `ThemeError`, such as
+`color-mix()`, `light-dark()`, `calc()` and the colours of the system.
+
+In an own stylesheet the tokens are `var(--primary)` and so on. The theme does not check whether text can be read on a
+colour that is set this way, and a name that is not in this list raises no error.
 
 ## Icons
 

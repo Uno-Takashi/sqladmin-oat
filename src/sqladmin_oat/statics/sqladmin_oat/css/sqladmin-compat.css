@@ -51,12 +51,15 @@
     background-color: var(--tblr-bg-surface-secondary);
   }
   .bg-success {
+    color: var(--tblr-bg-surface);
     background-color: var(--tblr-success);
   }
   .bg-danger {
+    color: var(--tblr-bg-surface);
     background-color: var(--tblr-danger);
   }
-  .bg-blue {
+  :is(.bg-blue, .text-bg-primary) {
+    color: var(--tblr-primary-fg);
     background-color: var(--tblr-primary);
   }
   .text-bg-warning {

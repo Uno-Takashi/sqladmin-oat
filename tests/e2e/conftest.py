@@ -8,7 +8,7 @@ import re
 import threading
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 
 import pytest
 import uvicorn
@@ -151,6 +151,13 @@ def signed_in(page: Page, server: str) -> Callable[..., Page]:
 def goto(watched: Page, server: str) -> Callable[..., Page]:
     """`goto("book/list")` opens a page of the admin as the user "admin"."""
     return signed_in(watched, server)
+
+
+@pytest.fixture
+def open_admin(watched: Page):
+    """`goto = open_admin(title="Library")` starts the example with these options."""
+    with ExitStack() as stack:
+        yield lambda **options: signed_in(watched, stack.enter_context(running(build_app(**options))))
 
 
 @pytest.fixture

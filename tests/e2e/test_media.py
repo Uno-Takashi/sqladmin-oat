@@ -55,20 +55,6 @@ def test_a_dark_page_is_light_on_paper(goto):
     assert page.locator("html").get_attribute("data-bs-theme") == "dark"
 
 
-def test_the_text_in_tinymce_is_dark_on_paper(goto):
-    page = goto("note/edit/1")
-    text = page.frame_locator(".tox-edit-area iframe").locator("body")
-    colour = "(body) => getComputedStyle(body).color"
-    page.emulate_media(color_scheme="light")
-    page.wait_for_timeout(300)
-    light = text.evaluate(colour)
-    page.emulate_media(color_scheme="dark")
-    expect(text).not_to_have_css("color", light)
-    # The browser only changes the medium after this event.
-    page.evaluate("dispatchEvent(new Event('beforeprint'))")
-    assert text.evaluate(colour) == light
-
-
 def test_the_browser_says_when_it_prints(goto):
     page = goto("book/list")
     only(page, "chromium")

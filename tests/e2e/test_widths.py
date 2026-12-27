@@ -19,6 +19,17 @@ OUTSIDE = """() => {
 }"""
 
 
+# Pairs of buttons of which one covers the other
+OVERLAPS = """() => {
+    const buttons = document.querySelectorAll('main form > .row:last-child .btn');
+    const boxes = [...buttons].map((button) => button.getBoundingClientRect());
+    const cover = (a, b) => (
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1
+    );
+    return boxes.filter((a, i) => boxes.slice(i + 1).some((b) => cover(a, b))).length;
+}"""
+
+
 @pytest.mark.parametrize("path", ["book/list", "book/edit/2", "group/edit/1"])
 def test_nothing_is_outside_of_its_card(goto, path):
     page = goto(path)
@@ -26,6 +37,15 @@ def test_nothing_is_outside_of_its_card(goto, path):
         page.set_viewport_size({"width": width, "height": 800})
         assert page.evaluate(OUTSIDE) == [], width
         assert page.evaluate("document.documentElement.scrollWidth") <= width
+
+
+@pytest.mark.parametrize("language", ["de", "fr", "ru"])
+def test_the_buttons_of_a_form_have_room_for_every_language(goto, language):
+    page = goto(f"book/edit/2?lang={language}")
+    for width in (320, 360, 390, 768, 800, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        assert page.evaluate(OUTSIDE) == [], width
+        assert page.evaluate(OVERLAPS) == 0, width
 
 
 def test_every_permission_can_be_seen(goto):
