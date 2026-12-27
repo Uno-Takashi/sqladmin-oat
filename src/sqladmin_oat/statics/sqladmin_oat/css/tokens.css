@@ -9,6 +9,7 @@
     --info: light-dark(#1d5fbf, #7db4f5);
     /* An accent that carries white text is too dark for text on a dark card. */
     --link: light-dark(var(--primary), color-mix(in srgb, var(--primary) 65%, #fff));
+    --primary-hover: color-mix(in srgb, var(--primary), var(--background) 20%);
     --header-height: 3.5rem;
     --sidebar-width: 16rem;
   }
@@ -42,6 +43,7 @@
 
     --tblr-primary: var(--primary);
     --tblr-primary-fg: var(--primary-foreground);
+    --tblr-primary-hover: var(--primary-hover);
     --tblr-secondary: var(--muted-foreground);
     --tblr-success: var(--success);
     --tblr-warning: var(--warning);
@@ -61,5 +63,10 @@
 @layer base {
   a {
     color: var(--tblr-link-color);
+
+    &:hover {
+      color: var(--tblr-link-color);
+      text-decoration: underline;
+    }
   }
 }
