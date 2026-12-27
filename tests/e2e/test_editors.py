@@ -133,6 +133,20 @@ FRAME = """(area) => [area, area.querySelector('iframe').contentDocument.body].m
 })"""
 
 
+def test_the_text_in_tinymce_is_dark_on_paper(goto, cdn):
+    page = goto("note/edit/1")
+    text = page.frame_locator(".tox-edit-area iframe").locator("body")
+    colour = "(body) => getComputedStyle(body).color"
+    page.emulate_media(color_scheme="light")
+    page.wait_for_timeout(300)
+    light = text.evaluate(colour)
+    page.emulate_media(color_scheme="dark")
+    expect(text).not_to_have_css("color", light)
+    # The browser only changes the medium after this event.
+    page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    assert text.evaluate(colour) == light
+
+
 @pytest.mark.parametrize("scheme", ["light", "dark"])
 @pytest.mark.parametrize("path", ["note/create", "note/edit/1"])
 def test_editors_follow_the_page(watched, goto, cdn, contrast_script, path, scheme):

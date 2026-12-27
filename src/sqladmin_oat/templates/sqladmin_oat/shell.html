@@ -16,7 +16,7 @@
       <img src="{{ admin.logo_url }}" width="{{ admin.logo_width }}" height="{{ admin.logo_height }}"
         class="brand-logo" alt="{{ admin.title }}">
       {% else %}
-      {{ admin.title }}
+      <span>{{ admin.title }}</span>
       {% endif %}
       {% endblock %}
     </a>
@@ -71,7 +71,7 @@
     <nav aria-label="{{ theme_text('Main navigation') }}" data-menu="{{ admin.base_url }}">
       {% block sidebar_menu %}{{ display_menu(admin._menu, request) }}{% endblock %}
     </nav>
-    {% block sidebar_footer %}{% endblock %}
+    <footer>{% block sidebar_footer %}{% endblock %}</footer>
   </aside>
   {% endblock %}
   <main id="content" tabindex="-1">

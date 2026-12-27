@@ -32,6 +32,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The focus on the button that closes a dialog or a message can be seen
 - With a light accent such as `lime` or `amber`, the text of a button under the pointer can be read, as with every accent
 - With a colour such as `yellow` as the base, quiet text can be read
+- In own pages, the text of `badge bg-success`, `badge bg-danger` and `badge bg-blue` can be read, that of `badge text-bg-primary`
+  with every accent, and a `table` is inside of a narrow card
+- A text in the block `sidebar_footer` has the size and the edge of the menu, and a title that is too long ends with dots
+- The buttons below a form are as wide as their texts. In long languages one covered another, or was wider than a phone
 - A wrong number in a colour, a word that is no colour, `None` and other wrong types in `tokens` raise a `ThemeError`
 - An error about an option says which one it is, such as `tokens['light']['card']: 'blu' is not a CSS colour.`
 - Python 3.15 is supported
