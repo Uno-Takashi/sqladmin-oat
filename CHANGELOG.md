@@ -25,6 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The menus and dialogs of TinyMCE and the dialogs of the JSON editor have the colours of the theme, so they are dark in dark
   mode. The page behind a dialog of TinyMCE is darker, no longer white
 - The entries in the menus of the JSON editor are in one line and have no box in another colour
+- The dialogs of Summernote look like the others: the main button is filled, the sign to close them is small, and there is no
+  second frame
+- The buttons with an arrow in the toolbar of CKEditor are no longer squeezed in a narrower window
 - The focus on the button that closes a dialog or a message can be seen
 - With a light accent such as `lime` or `amber`, the text of a button under the pointer can be read, as with every accent
 - With a colour such as `yellow` as the base, quiet text can be read
