@@ -12,7 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   follow a choice in another window
 - The menu only remembers the categories that somebody opened, not the one of the open page
 - On a phone, the menu takes the focus when it opens, and it closes by a click on a link or beside
-  it, and when the Tab key goes on to the page
+  it, and when the Tab key goes on to the page. A screen reader no longer reads the page behind it
 - A page on paper is as wide as the paper: the empty column of the menu had squeezed it. Icons are printed, and a dark page is
   printed in the light colours, also the text in TinyMCE
 - With the contrast themes of Windows, icons, switches, the current entry and the arrows of the menu, the number of the page,

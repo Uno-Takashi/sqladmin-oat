@@ -125,6 +125,45 @@ def test_the_drawer_takes_the_focus(phone):
     expect(page.locator("#sidebar :focus")).to_have_count(1)
 
 
+def test_the_page_behind_the_drawer_is_out_of_reach(phone):
+    """For a screen reader too, which does not need the focus to read."""
+    page, toggle, _ = phone
+    behind = page.locator("#content")
+    toggle.click()
+    behind.focus()
+    expect(behind).not_to_be_focused()
+    page.keyboard.press("Escape")
+    behind.focus()
+    expect(behind).to_be_focused()
+
+
+@pytest.mark.parametrize(
+    "leave",
+    [
+        pytest.param(lambda page: page.locator("[data-sidebar-toggle]").dispatch_event("click"), id="button"),
+        pytest.param(lambda page: page.mouse.click(380, 700), id="beside"),
+        pytest.param(lambda page: page.locator("#sidebar a", has_text="Books").click(), id="link"),
+        pytest.param(lambda page: page.locator(".skip-link").focus(), id="focus"),
+        pytest.param(lambda page: page.set_viewport_size({"width": 1280, "height": 800}), id="wider"),
+        pytest.param(
+            lambda page: page.evaluate("dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))"),
+            id="back",
+        ),
+    ],
+)
+def test_the_page_is_in_reach_again_without_the_drawer(phone, leave):
+    page, toggle, _ = phone
+    # An answer without a page: the browser stays where it is.
+    page.route("**/book/list", lambda route: route.fulfill(status=204))
+    toggle.click()
+    behind = page.locator("#content")
+    expect(behind).to_have_attribute("inert", "")
+    leave(page)
+    expect(behind).not_to_have_attribute("inert", "")
+    behind.focus()
+    expect(behind).to_be_focused()
+
+
 def test_the_drawer_closes_by_a_click_beside_it(phone):
     page, toggle, link = phone
     page.set_viewport_size({"width": 1280, "height": 800})
