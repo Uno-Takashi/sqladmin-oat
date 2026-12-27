@@ -3,7 +3,7 @@
 import re
 
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
 A4 = {"width": 794, "height": 1123}
 
@@ -11,6 +11,16 @@ A4 = {"width": 794, "height": 1123}
 def only(page: Page, *browsers: str) -> None:
     if (name := page.context.browser.browser_type.name) not in browsers:
         pytest.skip(f"not in {name}")
+
+
+def test_the_menu_and_the_top_bar_are_not_on_paper(goto):
+    page = goto("book/list")
+    parts = [page.locator("#sidebar"), page.get_by_role("button", name="Toggle navigation")]
+    for part in parts:
+        expect(part).to_be_visible()
+    page.emulate_media(media="print")
+    for part in parts:
+        expect(part).to_be_hidden()
 
 
 def test_the_page_is_as_wide_as_the_paper(goto):
