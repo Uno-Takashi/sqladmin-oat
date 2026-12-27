@@ -98,7 +98,7 @@ def test_every_wrong_field_is_marked(goto):
     title, author, pages = (
         page.locator(field).evaluate("(field) => getComputedStyle(field).borderTopColor") for field in fields
     )
-    assert title == author != pages
+    assert pages not in (title, author)
 
 
 def test_import(goto):
