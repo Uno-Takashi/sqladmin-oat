@@ -254,3 +254,10 @@ def test_the_top_bar_covers_no_field_to_which_the_page_scrolls(goto):
     bar = page.locator("header:has([data-sidebar-toggle])").bounding_box()
     label = page.locator("label[for=title]").bounding_box()
     assert 0 < bar["y"] + bar["height"] <= label["y"] < 400
+
+
+@pytest.mark.parametrize("link", ["header a", "#sidebar a", ".page-item:not(.active, .disabled) > .page-link"])
+def test_what_looks_like_a_button_has_no_line_under_the_pointer(goto, link):
+    page = goto("book/list")
+    page.locator(link).first.hover()
+    expect(page.locator(link).first).to_have_css("text-decoration-line", "none")
