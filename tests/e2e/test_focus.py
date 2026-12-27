@@ -9,15 +9,17 @@ KINDS = """(controls) => {
     for (const control of controls) {
         const kind = [control.localName, control.type, ...control.classList].filter(Boolean).join('.');
         const { width, height } = control.getBoundingClientRect();
-        if (control.checkVisibility({ visibilityProperty: true }) && !control.disabled && width > 1 && height > 1) {
+        const isSeen = (width > 1 && height > 1) || (control.type === 'file' && control.labels.length);
+        if (control.checkVisibility({ visibilityProperty: true }) && !control.disabled && isSeen) {
             if (!kinds.has(kind)) kinds.set(kind, controls.indexOf(control));
         }
     }
     return [...kinds];
 }"""
-# Select2 marks the whole field.
+# Select2 marks the whole field. A file field is hidden, and its label looks like a button.
 PLACE = """(control) => {
-    const { x, y, width, height } = (control.closest('.select2-container') ?? control).getBoundingClientRect();
+    const seen = control.offsetWidth > 1 ? control : control.labels[0];
+    const { x, y, width, height } = (control.closest('.select2-container') ?? seen).getBoundingClientRect();
     return [x, y, width, height];
 }"""
 

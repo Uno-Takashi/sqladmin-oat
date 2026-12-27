@@ -3,6 +3,7 @@
 import re
 
 from playwright.sync_api import Page, expect
+from states import server_errors
 
 
 def rows(page: Page):
@@ -88,6 +89,16 @@ def test_edit_a_book(goto):
     page.goto(page.url.partition("/list")[0] + "/details/1")
     expect(page.locator("table")).to_contain_text("The Word for World Is Forest")
     expect(page.locator("table")).to_contain_text("Italo Calvino")
+
+
+def test_every_wrong_field_is_marked(goto):
+    page = goto("book/create")
+    server_errors(page)
+    fields = ["#title", "#author + .select2-container .select2-selection", "#pages"]
+    title, author, pages = (
+        page.locator(field).evaluate("(field) => getComputedStyle(field).borderTopColor") for field in fields
+    )
+    assert title == author != pages
 
 
 def test_import(goto):
