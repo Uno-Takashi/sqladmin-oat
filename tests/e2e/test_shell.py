@@ -218,3 +218,34 @@ def test_sign_out(goto):
     page = goto()
     page.get_by_role("link", name="Logout").click()
     expect(page.get_by_role("heading", name="Login to Oat Library")).to_be_visible()
+
+
+def test_a_menu_that_was_closed_stays_closed_after_the_drawer_was_open(phone):
+    page, toggle, _ = phone
+    page.set_viewport_size({"width": 1280, "height": 800})
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    page.set_viewport_size({"width": 390, "height": 800})
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.reload()
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_the_button_for_the_colour_scheme_has_one_icon(goto, scheme):
+    page = goto()
+    page.emulate_media(color_scheme=scheme)
+    expect(page.get_by_role("button", name="Colour scheme").locator("i:visible")).to_have_count(1)
+
+
+def test_the_top_bar_covers_no_field_to_which_the_page_scrolls(goto):
+    page = goto("book/create")
+    page.set_viewport_size({"width": 1280, "height": 400})
+    page.add_style_tag(content="html { scroll-behavior: auto !important; }")
+    page.evaluate("scrollTo(0, document.documentElement.scrollHeight)")
+    page.locator("#title").evaluate("(field) => field.scrollIntoView()")
+    bar = page.locator("header:has([data-sidebar-toggle])").bounding_box()
+    label = page.locator("label[for=title]").bounding_box()
+    assert 0 < bar["y"] + bar["height"] <= label["y"] < 400
