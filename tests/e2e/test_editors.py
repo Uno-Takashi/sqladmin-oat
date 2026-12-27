@@ -134,6 +134,30 @@ def test_the_icons_of_ckeditor_have_their_size(goto, cdn):
 
 
 # Where one writes, and the bars of the editors
+# What of an editor's bar is above the top bar, when the page is scrolled until the one is behind the other
+ABOVE = """(bar) => {
+    const topBar = document.querySelector('header.d-print-none').getBoundingClientRect();
+    scrollBy({ top: bar.getBoundingClientRect().top - topBar.top - 10, behavior: 'instant' });
+    const controls = [...bar.querySelectorAll('*')].map((control) => {
+        const { x, y, width, height } = control.getBoundingClientRect();
+        return [control, x + width / 2, y + height / 2, width];
+    }).filter(([, , y, width]) => width && y > topBar.top && y < topBar.bottom);
+    const above = controls.filter(([control, x, y]) => bar.contains(document.elementFromPoint(x, y)));
+    return [controls.length > 0, above.map(([control]) => control.outerHTML)];
+}"""
+
+
+@pytest.mark.parametrize(
+    "bar", [".tox-editor-header", ".ck-toolbar", ".ql-toolbar", ".note-toolbar", ".jsoneditor-menu"]
+)
+def test_the_bar_of_an_editor_goes_under_the_top_bar(goto, cdn, bar):
+    page = goto("note/edit/1")
+    page.wait_for_selector(bar)
+    # Room to scroll, and icons that the mouse does not reach count too.
+    page.add_style_tag(content="main { padding-block-end: 100vh !important; } * { pointer-events: auto !important; }")
+    assert page.locator(bar).first.evaluate(ABOVE) == [True, []]
+
+
 SURFACES = [".tox-menubar", ".tox-statusbar", ".ck-toolbar", ".ql-toolbar", ".note-toolbar"]
 TEXTS = [
     ".tox-mbtn",

@@ -21,10 +21,22 @@ OTHERS += [
 ]
 BADGES = ["bg-primary", "bg-primary-lt", "bg-secondary", "bg-secondary-lt", "bg-blue", "text-bg-primary"]
 MEANINGS = ["bg-success", "bg-danger", "text-bg-success", "text-bg-warning", "text-bg-danger"]
+# Names of Tabler that have no colour in the theme
+OTHER_BADGES = ["info", "warning", "light", "dark", "azure", "indigo", "purple", "pink", "red", "orange", "yellow"]
+OTHER_BADGES += ["lime", "green", "teal", "cyan"]
+# People also add a class for the text, as sqladmin's own look needs it.
+MARKUP = [
+    " ".join(filter(None, ["badge", name, text]))
+    for name in [*BADGES, *MEANINGS, *(f"bg-{name}" for name in OTHER_BADGES)]
+    for text in ("", "text-white", "text-dark")
+]
 SAMPLE = f"""<div class="card"><div class="card-body">
     <p>{"".join(f'<button class="btn {name}">Button</button> ' for name in ACCENTED + OTHERS)}</p>
     <p><a href="#sample">Link</a> <span class="badge">Text</span></p>
-    <p>{"".join(f'<span class="badge {name}">Text</span> ' for name in BADGES + MEANINGS)}</p>
+    <p>{"".join(f'<span class="{names}">Text</span> ' for names in MARKUP)}</p>
+    <style>.own {{ background: #900; }}</style>
+    <p><span class="badge text-white own">Text</span></p>
+    <p><span class="badge text-white" style="background: #900">Text</span></p>
     <p class="text-primary">Text</p><p class="text-muted">Text</p>
     <table class="table table-hover"><tbody><tr>
         <td><a href="#sample">Link</a></td><td class="text-muted">Text</td><td>

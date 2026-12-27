@@ -15,6 +15,7 @@
 | Not included | Instead |
 |---|---|
 | Class names of Tabler and Bootstrap that sqladmin does not use itself | Plain HTML has Oat's style. For more, add an own stylesheet |
+| A colour for every name of Tabler on a `badge` | `bg-primary`, `bg-success`, `bg-danger`, `bg-blue`, `text-bg-primary`, `text-bg-success`, `text-bg-warning` and `text-bg-danger` have one. The others, such as `bg-green`, are shown as a grey badge |
 | Languages that are written from right to left | sqladmin has none and never sets `dir`. Not tested |
 | A strict Content Security Policy | sqladmin itself has scripts and styles in its pages |
 

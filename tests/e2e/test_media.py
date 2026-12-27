@@ -133,6 +133,19 @@ def test_icons_can_be_seen_in_forced_colours(forced, place, icon):
     assert page.locator(place).first.screenshot() != seen
 
 
+@pytest.mark.parametrize(("path", "field"), [("book/create", "#status"), ("book/list", ".form-select")])
+def test_the_arrow_of_a_select_field_can_be_seen_in_forced_colours(forced, path, field):
+    page = forced(path)
+    field = page.locator(field).first
+    field.scroll_into_view_if_needed()
+    x, y, width, height = field.bounding_box().values()
+    # Without the edge of the field
+    end = {"x": x + width - 32, "y": y + 4, "width": 28, "height": height - 8}
+    picture = base64.b64encode(page.screenshot(clip=end)).decode()
+    # 1 is no arrow at all.
+    assert page.evaluate(CONTRAST, picture) > 1.5
+
+
 def test_the_icons_of_the_json_editor_can_be_seen_in_forced_colours(forced, cdn):
     page = forced("note/edit/1")
     icon = page.locator(".jsoneditor-expand-all").first
@@ -142,6 +155,16 @@ def test_the_icons_of_the_json_editor_can_be_seen_in_forced_colours(forced, cdn)
     inside = {"x": x + 4, "y": y + 4, "width": width - 8, "height": height - 8}
     picture = base64.b64encode(page.screenshot(clip=inside)).decode()
     assert page.evaluate(CONTRAST, picture) > 3
+
+
+@pytest.mark.parametrize("kind", ["type=checkbox", "type=radio", "type=checkbox role=switch"])
+def test_a_box_of_an_own_page_shows_its_state_in_forced_colours(forced, kind):
+    page = forced("report")
+    page.locator("main").evaluate("(main, box) => main.insertAdjacentHTML('beforeend', box)", f"<input {kind} id=own>")
+    box = page.locator("#own")
+    off = box.screenshot()
+    box.evaluate("(box) => { box.checked = true; }")
+    assert box.screenshot() != off
 
 
 def test_a_switch_shows_its_state_in_forced_colours(forced):
