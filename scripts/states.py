@@ -18,6 +18,7 @@ def wrong_password(page: Page) -> None:
     page.fill("[name=password]", "wrong")
     page.click("form [type=submit]")
     page.wait_for_selector(".alert-danger, .invalid-feedback")
+    page.wait_for_load_state()
 
 
 def selection(page: Page) -> None:
@@ -72,12 +73,14 @@ def server_errors(page: Page) -> None:
     page.evaluate("document.querySelectorAll('form').forEach(form => form.noValidate = true)")
     page.click("[name=save] >> nth=0")
     page.wait_for_selector(".is-invalid, .invalid-feedback")
+    page.wait_for_load_state()
 
 
 def refused(page: Page) -> None:
     page.fill("#pages", "0")
     page.click("[name=save] >> nth=0")
     page.wait_for_selector(".alert-danger")
+    page.wait_for_load_state()
 
 
 def editors(page: Page) -> None:
