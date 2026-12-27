@@ -25,6 +25,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   mode. The page behind a dialog of TinyMCE is darker, no longer white
 - The entries in the menus of the JSON editor are in one line and have no box in another colour
 - The focus on the button that closes a dialog or a message can be seen
+- With a light accent such as `lime` or `amber`, the text of a button under the pointer can be read, as with every accent
+- With a colour such as `yellow` as the base, quiet text can be read
+- A wrong number in a colour, a word that is no colour, `None` and other wrong types in `tokens` raise a `ThemeError`
+- An error about an option says which one it is, such as `tokens['light']['card']: 'blu' is not a CSS colour.`
 - Python 3.15 is supported
 
 ## 1.0.0 (2026-12-26)

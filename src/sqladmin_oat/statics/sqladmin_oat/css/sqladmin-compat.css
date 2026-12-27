@@ -3,17 +3,17 @@
    the two files. */
 @layer compat {
   /* ---- Buttons ---- */
-  :is(.btn-blue, .btn-green) {
-    --_text: var(--tblr-primary-fg);
-    --_line: transparent;
-    --_hover: color-mix(in srgb, var(--_fill), var(--tblr-body-bg) 20%);
-  }
   .btn-blue {
     --_fill: var(--tblr-primary);
+    --_text: var(--tblr-primary-fg);
+    --_line: transparent;
+    --_hover: var(--tblr-primary-hover, color-mix(in srgb, var(--tblr-primary), var(--tblr-body-bg) 20%));
   }
   .btn-green {
     --_fill: var(--tblr-success);
     --_text: var(--tblr-bg-surface);
+    --_line: transparent;
+    --_hover: color-mix(in srgb, var(--tblr-success), var(--tblr-body-color) 15%);
   }
   .btn-outline-secondary {
     --_text: var(--tblr-body-color);
