@@ -7,7 +7,8 @@ from jinja2 import ChoiceLoader, DictLoader
 from sqladmin import Admin, BaseView, expose
 from sqladmin.authorization import AuthorizationBackend
 from starlette.applications import Starlette
-from starlette.routing import Mount
+from starlette.responses import HTMLResponse
+from starlette.routing import Mount, Route
 from starlette.testclient import TestClient
 
 from sqladmin_oat import OatTheme, ThemeError, __version__
@@ -204,6 +205,17 @@ def test_one_theme_for_several_admins(make_admin):
     client = TestClient(app)
     for name in ("one", "two"):
         assert all(address.startswith(f"/{name}/") for address in addresses(client.get(f"/{name}/").text))
+
+
+def test_a_page_outside_of_the_admin_finds_the_files(make_admin):
+    def about(request):
+        page = admin.templates.env.from_string('<script src="{{ theme_url("js/shell.js") }}"></script>')
+        return HTMLResponse(page.render(request=request))
+
+    admin = OatTheme().install(make_admin(Starlette(routes=[Route("/about", about)])))
+    client = TestClient(admin.app)
+    [address] = addresses(client.get("/about").text)
+    assert client.get(address).status_code == 200
 
 
 def test_an_application_behind_a_prefix(make_admin):

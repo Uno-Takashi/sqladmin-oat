@@ -1,7 +1,9 @@
 import re
+from pathlib import Path
 
 import pytest
 
+import sqladmin_oat
 from sqladmin_oat.domain._palettes import PALETTES
 from sqladmin_oat.domain.colors import contrast, css_color, mix
 from sqladmin_oat.domain.errors import ThemeError
@@ -69,6 +71,26 @@ def test_accent_sets_primary_in_both_modes():
 def test_text_on_the_accent_is_readable(accent, mode):
     tokens = getattr(build_theme(accent=accent), mode)
     assert contrast(tokens["primary"], tokens["primary-foreground"]) >= 4.5
+
+
+def test_a_base_replaces_every_grey_of_oat():
+    file = Path(sqladmin_oat.__file__).parent / "statics/sqladmin_oat/css/vendor/oat.min.css"
+    colors = re.findall(r"--([\w-]+): light-dark\((#\w+), (#\w+)\)", file.read_text(encoding="utf-8"))
+    others = {
+        "primary",
+        "primary-foreground",
+        "danger",
+        "danger-foreground",
+        "success",
+        "success-foreground",
+        "warning",
+    }
+    theme = build_theme(base="slate")
+    assert theme.light.keys() == theme.dark.keys() == {name for name, *_ in colors} - others
+    for name, *modes in colors:
+        for tokens, color in zip((theme.light, theme.dark), modes, strict=True):
+            grey = color if len(color) == 7 else "#" + "".join(2 * digit for digit in color[1:])
+            assert name in others or contrast(tokens[name], grey) < 1.25, name
 
 
 def test_base_sets_everything_but_primary():
