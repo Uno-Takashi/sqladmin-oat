@@ -28,7 +28,7 @@ OTHER_BADGES += ["lime", "green", "teal", "cyan", "black"]
 MARKUP = [
     " ".join(filter(None, ["badge", name, text]))
     for name in [*BADGES, *MEANINGS, *(f"bg-{name}" for name in OTHER_BADGES)]
-    for text in ("", "text-white", "text-dark")
+    for text in ("", "text-white", "text-dark", "text-light")
 ]
 SAMPLE = f"""<div class="card"><div class="card-body">
     <p>{"".join(f'<button class="btn {name}">Button</button> ' for name in ACCENTED + OTHERS)}</p>

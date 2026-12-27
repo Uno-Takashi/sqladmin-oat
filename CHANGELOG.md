@@ -34,8 +34,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 - The arrows in the toolbar of CKEditor are no longer above the top bar when a form is scrolled
 - With a light accent such as `lime` or `amber`, the text of a button under the pointer can be read, as with every accent
 - With a colour such as `yellow` as the base, quiet text can be read
-- A `badge` with a name of Tabler, such as `bg-success` or `bg-green`, can also be read with `text-white` or `text-dark`, and
-  `text-white` on a background of your own is white in the dark scheme too
+- A `badge` with a name of Tabler, such as `bg-success` or `bg-green`, can also be read with `text-white`, `text-light` or
+  `text-dark`, and `text-white` on a background of your own is white in the dark scheme too
 - In own pages, the text of `badge bg-success`, `badge bg-danger` and `badge bg-blue` can be read, that of `badge text-bg-primary`
   with every accent, and a `table` is inside of a narrow card
 - A text in the block `sidebar_footer` has the size and the edge of the menu, and a title that is too long ends with dots
