@@ -157,6 +157,19 @@
       box-shadow: inset 2px 0 var(--primary);
     }
   }
+  /* Forced colours leave out shadows and backgrounds: the current entry, the arrow of a category and the focus. */
+  @media (forced-colors: active) {
+    #sidebar a[aria-current="page"] {
+      border-inline-start: 0.25rem solid Highlight;
+    }
+    #sidebar summary::after {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+    .login input:focus {
+      outline: 2px solid;
+    }
+  }
 
   /* ---- Titles ---- */
   .page-header {
