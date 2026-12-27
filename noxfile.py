@@ -13,6 +13,8 @@ nox.options.sessions = ["lint", "tests", "lowest", "package"]
 PYTHON = ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
 NEWEST = "3.14"
 BROWSERS = ["chromium", "firefox", "webkit"]
+# Options of the example that change every colour
+OPTIONS = {"ACCENT": "blue", "BASE": "olive"}
 
 
 def install(session: nox.Session, *groups: str, resolution: str = "highest") -> None:
@@ -52,12 +54,12 @@ def coverage(session: nox.Session) -> None:
     session.run("coverage", "report", "--fail-under=95")
 
 
-def run_browser(session: nox.Session, browser: str, *arguments: str) -> None:
+def run_browser(session: nox.Session, browser: str, *arguments: str, **options: str) -> None:
     install(session, "test", "e2e")
     session.run("playwright", "install", *(["--with-deps"] if "CI" in os.environ else []), "--only-shell", browser)
     # Not more browsers than cores: pages would time out.
     workers = ["-n", "auto", "--maxprocesses", "4", "--dist", "loadgroup"]
-    session.run("pytest", *workers, *arguments, *session.posargs, env={"E2E_BROWSER": browser})
+    session.run("pytest", *workers, *arguments, *session.posargs, env={"E2E_BROWSER": browser, **options})
 
 
 @nox.session(python=NEWEST)
@@ -65,6 +67,12 @@ def run_browser(session: nox.Session, browser: str, *arguments: str) -> None:
 def e2e(session: nox.Session, browser: str) -> None:
     """The scripts of sqladmin and of the theme in the engines of Chrome, Firefox and Safari."""
     run_browser(session, browser, "tests/e2e", "-m", "not cdn")
+
+
+@nox.session(python=NEWEST)
+def options(session: nox.Session) -> None:
+    """Every state of the example with other options of the theme."""
+    run_browser(session, "chromium", "tests/e2e/test_states.py::test_state", "-m", "not cdn", **OPTIONS)
 
 
 @nox.session(python=NEWEST)

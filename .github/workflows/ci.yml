@@ -151,13 +151,17 @@ jobs:
           retention-days: 7
 
   browser:
-    name: Browser, ${{ matrix.browser }}
+    name: Browser, ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox, webkit]
+        include:
+          - { name: chromium, session: "e2e(browser='chromium')" }
+          - { name: firefox, session: "e2e(browser='firefox')" }
+          - { name: webkit, session: "e2e(browser='webkit')" }
+          - { name: other options, session: options }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -167,8 +171,8 @@ jobs:
           enable-cache: true
       - run: uv sync --frozen
       - env:
-          BROWSER: ${{ matrix.browser }}
-        run: uv run nox -s "e2e(browser='$BROWSER')"
+          SESSION: ${{ matrix.session }}
+        run: uv run nox -s "$SESSION"
 
   publish:
     name: Publish the preview and the coverage

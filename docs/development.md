@@ -44,6 +44,7 @@ publishes the same folder on [GitHub Pages](https://uno-takashi.github.io/sqladm
 | `uv run nox` | Every supported Python, the lowest version of sqladmin and the wheel, against the built package |
 | `uv run nox -s coverage` | One report of all versions that `nox` has run, in `build/coverage` |
 | `uv run nox -s e2e` | The browser tests in all three browsers, without the editors |
+| `uv run nox -s options` | Every state of the example with other options of the theme, in Chromium |
 | `uv run nox -s editors` | The tests of the editors, which come from the servers of others |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 
