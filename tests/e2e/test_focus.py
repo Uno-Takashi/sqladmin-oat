@@ -2,7 +2,7 @@
 
 import pytest
 
-CONTROLS = "a:not(.skip-link), button, input, select, textarea, summary, [tabindex='0']"
+CONTROLS = "a:not(.skip-link), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
 # The first control of each kind, such as `button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();
@@ -29,9 +29,13 @@ def open_import(page) -> None:
     page.wait_for_selector("#modal-import.show")
 
 
+@pytest.mark.parametrize("forced_colours", ["none", "active"])
 @pytest.mark.parametrize("path", ["login", "book/list", "tag/list", "book/edit/1", "book/details/1"])
-def test_the_focus_of_every_control_can_be_seen(goto, server, path):
+def test_the_focus_of_every_control_can_be_seen(goto, server, path, forced_colours):
     page = goto()
+    page.emulate_media(forced_colors=forced_colours)
+    if forced_colours == "active" and not page.evaluate("matchMedia('(forced-colors: active)').matches"):
+        pytest.skip("This browser has no forced colours")
     if path == "login":
         page.context.clear_cookies()
     page = goto(path)
