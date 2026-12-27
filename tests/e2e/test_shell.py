@@ -216,11 +216,11 @@ def test_open_categories_are_remembered(goto):
     people.click()
     settings.click()
     page.reload()
-    expect(opened).to_contain_text(["People", "Settings"])
+    expect(opened).to_have_text(["People", "Settings"])
     expect(page.locator("#sidebar").get_by_role("link", name="Authors")).to_be_visible()
     people.click()
     page.reload()
-    expect(opened).to_contain_text(["Settings"])
+    expect(opened).to_have_text(["Settings"])
 
 
 def test_a_category_that_only_its_page_opens_is_not_remembered(goto):
