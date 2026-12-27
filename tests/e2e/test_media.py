@@ -15,6 +15,20 @@ COLOURS = """async (picture) => {
     canvas.drawImage(image, 0, 0);
     return new Set(new Uint32Array(canvas.getImageData(0, 0, image.width, image.height).data.buffer)).size;
 }"""
+# The contrast between the lightest and the darkest place of a picture
+CONTRAST = """async (picture) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    const { data } = canvas.getImageData(0, 0, image.width, image.height);
+    const light = (value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    const seen = [];
+    for (let i = 0; i < data.length; i += 4) {
+        const [red, green, blue] = [...data.slice(i, i + 3)].map((value) => light(value / 255));
+        seen.push(0.2126 * red + 0.7152 * green + 0.0722 * blue);
+    }
+    return (Math.max(...seen) + 0.05) / (Math.min(...seen) + 0.05);
+}"""
 
 
 def only(page: Page, *browsers: str) -> None:
@@ -119,6 +133,17 @@ def test_icons_can_be_seen_in_forced_colours(forced, place, icon):
     assert page.locator(place).first.screenshot() != seen
 
 
+def test_the_icons_of_the_json_editor_can_be_seen_in_forced_colours(forced, cdn):
+    page = forced("note/edit/1")
+    icon = page.locator(".jsoneditor-expand-all").first
+    icon.scroll_into_view_if_needed()
+    x, y, width, height = icon.bounding_box().values()
+    # Without the edge of the button
+    inside = {"x": x + 4, "y": y + 4, "width": width - 8, "height": height - 8}
+    picture = base64.b64encode(page.screenshot(clip=inside)).decode()
+    assert page.evaluate(CONTRAST, picture) > 3
+
+
 def test_a_switch_shows_its_state_in_forced_colours(forced):
     page = forced("book/create")
     switch = page.locator(".form-switch > input").first
@@ -157,16 +182,28 @@ def test_the_current_entry_of_the_menu_can_be_seen_in_forced_colours(forced):
     assert page.screenshot(clip=edge) != current
 
 
-def test_the_number_of_the_page_can_be_seen_in_forced_colours(forced):
-    page = forced("book/list")
-    colours = """(link) => {
+@pytest.mark.parametrize(
+    ("path", "state", "current"),
+    [
+        ("book/list", "list", ".page-item.active > .page-link"),
+        ("book/edit/1", "edit-select2", ".select2-results__option--highlighted"),
+        ("book/edit/2", "edit-calendar", ".flatpickr-calendar.open .flatpickr-day.selected"),
+    ],
+)
+def test_what_is_current_has_the_colours_of_the_system(forced, path, state, current):
+    page = forced(path)
+    if act := STATES[state][1]:
+        act(page)
+    colours = """(current) => {
         const filled = document.createElement('i');
         filled.style = 'color: HighlightText; background: Highlight; forced-color-adjust: none';
-        const colours = (element) => [getComputedStyle(element).color, getComputedStyle(element).backgroundColor];
-        link.before(filled);
-        return [colours(link), colours(filled)];
+        document.body.append(filled);
+        return [current, filled].map((element) => {
+            const { color, backgroundColor } = getComputedStyle(element);
+            return [color, backgroundColor];
+        });
     }"""
-    current, filled = page.locator(".page-item.active > .page-link").evaluate(colours)
+    current, filled = page.locator(current).first.evaluate(colours)
     assert current == filled
 
 

@@ -58,7 +58,7 @@
     color: var(--tblr-bg-surface);
     background-color: var(--tblr-danger);
   }
-  :is(.bg-blue, .text-bg-primary) {
+  .bg-blue {
     color: var(--tblr-primary-fg);
     background-color: var(--tblr-primary);
   }
