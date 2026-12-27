@@ -64,6 +64,16 @@ def test_accent_sets_primary_in_both_modes():
     assert theme.light["primary"] == PALETTES["blue"]["600"]
     assert theme.dark["primary"] == PALETTES["blue"]["500"]
     assert theme.light["ring"] == theme.light["primary"]
+    # A text is a step of the same scale, if that can be read.
+    assert theme.light["primary-foreground"] == PALETTES["blue"]["50"]
+    assert theme.dark["primary-foreground"] == "#000000"
+
+
+@pytest.mark.parametrize("name", sorted(PALETTES))
+def test_every_value_is_a_colour(name):
+    theme = build_theme(accent=name, base=name)
+    for value in [*theme.light.values(), *theme.dark.values()]:
+        assert css_color(value) == value
 
 
 @pytest.mark.parametrize("accent", sorted(PALETTES))

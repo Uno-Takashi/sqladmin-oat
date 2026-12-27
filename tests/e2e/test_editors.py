@@ -71,7 +71,15 @@ def test_the_entries_of_a_menu_are_in_a_line(opened):
 
 # Where one writes, and the bars of the editors
 SURFACES = [".tox-menubar", ".tox-statusbar", ".ck-toolbar", ".ql-toolbar", ".note-toolbar"]
-TEXTS = [".tox-mbtn", ".tox-edit-area", ".ck-editor__editable", ".ql-picker-label", ".ql-editor", ".note-editable", ".jsoneditor-tree"]
+TEXTS = [
+    ".tox-mbtn",
+    ".tox-edit-area",
+    ".ck-editor__editable",
+    ".ql-picker-label",
+    ".ql-editor",
+    ".note-editable",
+    ".jsoneditor-tree",
+]
 # The text in TinyMCE is in a document of its own.
 FRAME = """(area) => [area, area.querySelector('iframe').contentDocument.body].map((element) => {
     const { color, backgroundColor } = getComputedStyle(element);
