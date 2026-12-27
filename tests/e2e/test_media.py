@@ -80,10 +80,20 @@ def forced(goto):
 
 @pytest.mark.parametrize(
     ("place", "icon"),
-    [("[data-sidebar-toggle]", " i"), ("td:has(> i)", " i"), ("td a", " i"), (".dropdown-toggle", "::after")],
+    [
+        ("[data-sidebar-toggle]", " i"),
+        ("td:has(> i)", " i"),
+        ("td a", " i"),
+        (".dropdown-toggle", "::after"),
+        (".modal.show .btn-close", "::before"),
+    ],
 )
 def test_icons_can_be_seen_in_forced_colours(forced, place, icon):
     page = forced("book/list")
+    if ".modal" in place:
+        page.click("#action-import")
+        page.wait_for_selector("#modal-import.show")
+        page.wait_for_timeout(400)
     seen = page.locator(place).first.screenshot()
     hide(page, f"{place}{icon}")
     assert page.locator(place).first.screenshot() != seen
