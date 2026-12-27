@@ -1,11 +1,20 @@
 """Paper, forced colours (the contrast themes of Windows) and less motion."""
 
+import base64
 import re
 
 import pytest
 from playwright.sync_api import Page, expect
+from states import STATES
 
 A4 = {"width": 794, "height": 1123}
+# How many colours a picture has
+COLOURS = """async (picture) => {
+    const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${picture}`)).blob());
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    return new Set(new Uint32Array(canvas.getImageData(0, 0, image.width, image.height).data.buffer)).size;
+}"""
 
 
 def only(page: Page, *browsers: str) -> None:
@@ -146,6 +155,31 @@ def test_the_current_entry_of_the_menu_can_be_seen_in_forced_colours(forced):
     current = page.screenshot(clip=edge)
     entry.evaluate("(entry) => entry.removeAttribute('aria-current')")
     assert page.screenshot(clip=edge) != current
+
+
+@pytest.mark.parametrize(
+    ("state", "opened"),
+    [
+        ("list", ".card"),
+        ("list-actions", ".dropdown-menu.show"),
+        ("list-delete", ".modal.show .modal-content"),
+        ("edit-select2", ".select2-dropdown"),
+        ("edit-calendar", ".flatpickr-calendar.open"),
+        ("messages", ".toast.show"),
+    ],
+)
+def test_boxes_have_an_edge_in_forced_colours(forced, state, opened):
+    path, act = STATES[state]
+    page = forced(path)
+    if act:
+        act(page)
+    page.wait_for_timeout(300)
+    box = page.locator(opened).first.bounding_box()
+    # Where the edge crosses a line of the page, one place has it by chance.
+    for part in (0.3, 0.5, 0.7):
+        across = {"x": box["x"] - 2, "y": box["y"] + part * box["height"], "width": 4, "height": 1}
+        picture = base64.b64encode(page.screenshot(clip=across)).decode()
+        assert page.evaluate(COLOURS, picture) > 1
 
 
 def test_nothing_moves_for_users_who_want_less_motion(goto):
