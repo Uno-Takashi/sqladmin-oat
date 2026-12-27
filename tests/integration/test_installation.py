@@ -66,6 +66,14 @@ def test_an_admin_has_one_theme(make_admin):
         OatTheme().install(admin)
 
 
+def test_an_admin_with_a_theme_of_another_design(make_admin):
+    """The sister themes have the same names in the templates."""
+    admin = make_admin()
+    admin.templates.env.globals["theme_config"] = object()
+    with pytest.raises(ThemeError, match="already"):
+        OatTheme().install(admin)
+
+
 def test_a_subclass_of_admin(make_admin):
     class OwnAdmin(Admin):
         def init_templating_engine(self):

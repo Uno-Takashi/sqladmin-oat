@@ -26,7 +26,7 @@ sqladmin has no interface for themes. `OatTheme.install` changes three things of
 | `tabler-compat.css` | Class names of Tabler and Bootstrap | `compat`, `compat-utilities` |
 | `sqladmin-compat.css` | More of them, which only sqladmin uses | `compat`, `compat-utilities` |
 | `theme.css` | The shell, the login page and Oat's look for single parts | `admin` |
-| `icons.css` | The icons | `base` |
+| `icons.css` | The icons | `base`, their pictures none |
 | `widgets-compat.css` | Select2, flatpickr, TinyMCE, the JSON editor | none |
 | `sqladmin-widgets.css` | sqladmin's `main.css`, CKEditor 5, TinyMCE 6, Quill, Summernote | none |
 
