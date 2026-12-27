@@ -3,11 +3,12 @@
 import pytest
 
 CONTROLS = "a:not(.skip-link), button:not([tabindex='-1']), input, select, textarea, summary, [tabindex='0']"
-# The first control of each kind, such as `button.btn.btn-ghost`
+# The first control of each kind, such as `div.btn-group > button.btn.btn-ghost`
 KINDS = """(controls) => {
     const kinds = new Map();
+    const name = (element) => [element.localName, element.type, ...element.classList].filter(Boolean).join('.');
     for (const control of controls) {
-        const kind = [control.localName, control.type, ...control.classList].filter(Boolean).join('.');
+        const kind = `${name(control.parentElement)} > ${name(control)}`;
         const { width, height } = control.getBoundingClientRect();
         const isSeen = (width > 1 && height > 1) || (control.type === 'file' && control.labels.length);
         if (control.checkVisibility({ visibilityProperty: true }) && !control.disabled && isSeen) {

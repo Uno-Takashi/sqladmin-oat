@@ -164,7 +164,10 @@ def test_the_keyboard_can_skip_the_navigation(goto):
     if page.context.browser.browser_type.name == "webkit":
         # Safari only reaches links with the keyboard when the user has turned that on.
         page.locator(".skip-link").focus()
-    expect(page.locator(".skip-link")).to_be_in_viewport()
+    link = page.locator(".skip-link")
+    expect(link).to_be_in_viewport()
+    # Nothing covers it.
+    link.click(trial=True)
     page.keyboard.press("Enter")
     expect(page.locator("#content")).to_be_focused()
 
