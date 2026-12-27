@@ -71,7 +71,12 @@ def test_the_entries_of_a_menu_are_in_a_line(opened):
 
 # Where one writes, and the bars of the editors
 SURFACES = [".tox-menubar", ".tox-statusbar", ".ck-toolbar", ".ql-toolbar", ".note-toolbar"]
-TEXTS = [".tox-mbtn", ".ck-editor__editable", ".ql-picker-label", ".ql-editor", ".note-editable", ".jsoneditor-tree"]
+TEXTS = [".tox-mbtn", ".tox-edit-area", ".ck-editor__editable", ".ql-picker-label", ".ql-editor", ".note-editable", ".jsoneditor-tree"]
+# The text in TinyMCE is in a document of its own.
+FRAME = """(area) => [area, area.querySelector('iframe').contentDocument.body].map((element) => {
+    const { color, backgroundColor } = getComputedStyle(element);
+    return [color, backgroundColor];
+})"""
 
 
 @pytest.mark.parametrize("scheme", ["light", "dark"])
@@ -80,17 +85,16 @@ def test_editors_follow_the_page(watched, goto, cdn, contrast_script, path, sche
     watched.emulate_media(color_scheme=scheme)
     page = goto(path)
     editors(page)
-    # TinyMCE has a document of its own.
-    written = page.frame_locator(".tox-edit-area__iframe").locator("body")
     for shown in (scheme, "light" if scheme == "dark" else "dark"):
         if shown != scheme:
             page.get_by_role("button", name="Colour scheme").click()
             page.get_by_role("button", name=shown.capitalize(), exact=True).click()
         expect(page.locator("html")).to_have_attribute("data-bs-theme", shown)
-        places = {name: page.locator(name) for name in [*SURFACES, *TEXTS]} | {"TinyMCE": written}
-        brightness = {name: place.evaluate_all(BRIGHTNESS) for name, place in places.items()}
+        area, text = page.locator(".tox-edit-area").evaluate(FRAME)
+        assert area == text
+        brightness = {name: page.locator(name).evaluate_all(BRIGHTNESS) for name in [*SURFACES, *TEXTS]}
         assert all(brightness.values())
         wrong = {name: values for name, values in brightness.items() if (max(values) < 0.5) != (shown == "dark")}
         assert wrong == {}
-        contrasts = {name: places[name].first.evaluate(contrast_script) for name in [*TEXTS, "TinyMCE"]}
+        contrasts = {name: page.locator(name).first.evaluate(contrast_script) for name in TEXTS}
         assert {name: value for name, value in contrasts.items() if value < 4.5} == {}
