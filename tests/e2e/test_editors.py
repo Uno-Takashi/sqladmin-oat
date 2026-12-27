@@ -1,7 +1,9 @@
-"""Menus and dialogs of the editors. They are at the end of the page, outside of their editor."""
+"""The editors, and their menus and dialogs, which are at the end of the page."""
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from playwright.sync_api import expect
+from states import editors
 
 # What to click, and what opens
 PARTS = {
@@ -65,3 +67,30 @@ def test_the_entries_of_a_menu_are_in_a_line(opened):
     assert len({round(text.bounding_box()["x"]) for text in texts.all()}) == 1
     colours = texts.evaluate_all("(all) => all.map((text) => getComputedStyle(text).backgroundColor)")
     assert set(colours) == {"rgba(0, 0, 0, 0)"}
+
+
+# Where one writes, and the bars of the editors
+SURFACES = [".tox-menubar", ".tox-statusbar", ".ck-toolbar", ".ql-toolbar", ".note-toolbar"]
+TEXTS = [".tox-mbtn", ".ck-editor__editable", ".ql-picker-label", ".ql-editor", ".note-editable", ".jsoneditor-tree"]
+
+
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+@pytest.mark.parametrize("path", ["note/create", "note/edit/1"])
+def test_editors_follow_the_page(watched, goto, cdn, contrast_script, path, scheme):
+    watched.emulate_media(color_scheme=scheme)
+    page = goto(path)
+    editors(page)
+    # TinyMCE has a document of its own.
+    written = page.frame_locator(".tox-edit-area__iframe").locator("body")
+    for shown in (scheme, "light" if scheme == "dark" else "dark"):
+        if shown != scheme:
+            page.get_by_role("button", name="Colour scheme").click()
+            page.get_by_role("button", name=shown.capitalize(), exact=True).click()
+        expect(page.locator("html")).to_have_attribute("data-bs-theme", shown)
+        places = {name: page.locator(name) for name in [*SURFACES, *TEXTS]} | {"TinyMCE": written}
+        brightness = {name: place.evaluate_all(BRIGHTNESS) for name, place in places.items()}
+        assert all(brightness.values())
+        wrong = {name: values for name, values in brightness.items() if (max(values) < 0.5) != (shown == "dark")}
+        assert wrong == {}
+        contrasts = {name: places[name].first.evaluate(contrast_script) for name in [*TEXTS, "TinyMCE"]}
+        assert {name: value for name, value in contrasts.items() if value < 4.5} == {}

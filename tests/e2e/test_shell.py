@@ -183,6 +183,11 @@ def test_password_can_be_shown(watched, server):
 def test_language_can_be_changed(goto):
     page = goto("book/list")
     page.get_by_role("button", name="Language").click()
+    colours = [
+        page.get_by_role("link", name=name, exact=True).evaluate("(link) => getComputedStyle(link).backgroundColor")
+        for name in ("English", "Deutsch", "Français")
+    ]
+    assert colours[0] != colours[1] == colours[2]
     page.get_by_role("link", name="Deutsch").click()
     expect(page.locator("html")).to_have_attribute("lang", "de")
     expect(page.get_by_role("button", name="Farbschema")).to_be_visible()
