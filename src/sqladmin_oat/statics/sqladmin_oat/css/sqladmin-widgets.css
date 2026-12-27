@@ -94,18 +94,11 @@
 }
 
 /* ---- TinyMCE 6. The rest is in `widgets-compat.css`. ---- */
-.tox.tox.tox-tinymce :is(.tox-menubar, .tox-statusbar) {
+.tox.tox.tox-tinymce .tox-statusbar {
   color: var(--tblr-secondary-color);
   background: var(--tblr-bg-surface);
   border-color: var(--tblr-border-color);
 
-  .tox-mbtn {
-    color: var(--tblr-body-color);
-
-    &:is(:hover, :focus, .tox-mbtn--active):not(:disabled) {
-      background: var(--tblr-active-bg);
-    }
-  }
   :is(a, .tox-statusbar__path-item, .tox-statusbar__wordcount) {
     color: inherit;
   }

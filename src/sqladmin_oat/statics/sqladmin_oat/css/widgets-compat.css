@@ -417,7 +417,8 @@ div.jsoneditor.jsoneditor {
   border: 1px solid var(--tblr-border-color-active);
   border-radius: var(--tblr-border-radius);
 
-  :is(.tox-editor-container, .tox-editor-header, .tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar__overflow) {
+  :is(.tox-editor-container, .tox-editor-header, .tox-menubar, .tox-promotion),
+  :is(.tox-toolbar-overlord, .tox-toolbar__primary, .tox-toolbar__overflow) {
     background: var(--tblr-bg-surface);
     border-color: var(--tblr-border-color);
     box-shadow: none;
@@ -431,13 +432,14 @@ div.jsoneditor.jsoneditor {
     background-color: var(--tblr-bg-forms);
   }
 }
-.tox.tox:is(.tox-tinymce, .tox-tinymce-aux) .tox-tbtn {
+.tox.tox:is(.tox-tinymce, .tox-tinymce-aux) :is(.tox-tbtn, .tox-mbtn) {
   color: var(--tblr-body-color);
 
   svg {
     fill: currentColor;
   }
-  &:is(:hover, :focus, .tox-tbtn--enabled):not(.tox-tbtn--disabled) {
+  &:is(:hover, :focus, .tox-tbtn--enabled, .tox-mbtn--active):not(.tox-tbtn--disabled, :disabled) {
+    color: var(--tblr-body-color);
     background: var(--tblr-active-bg);
   }
 }
