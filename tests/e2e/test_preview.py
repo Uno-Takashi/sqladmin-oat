@@ -33,7 +33,7 @@ def books(watched, address):
     watched.goto(address, wait_until="commit")
     watched.wait_for_url("**/en/admin/index.html")
     watched.locator("#sidebar").get_by_role("link", name="Books").click()
-    expect(watched.locator("tbody tr")).to_have_count(10)
+    watched.wait_for_url("**/en/admin/book/list/index.html")
     return watched
 
 
@@ -43,8 +43,10 @@ def status(books):
 
 
 def test_pages_and_language(books):
+    expect(books.locator("tbody tr")).to_have_count(10)
     books.get_by_role("link", name="2", exact=True).click()
     expect(books.locator("tbody tr").first).to_contain_text("A Wizard of Earthsea")
+    books.wait_for_load_state()
     page = books.url.rpartition("/en/")[2]
     books.get_by_role("button", name="Language").click()
     books.get_by_role("link", name="Deutsch").click()
@@ -64,6 +66,7 @@ def test_the_language_of_the_browser(watched, address, languages, folder):
 
 def test_the_search_in_relations(books):
     books.get_by_role("link", name="New Book").click()
+    books.wait_for_url("**/book/create/index.html")
     books.click("#author + .select2-container .select2-selection")
     books.locator(".select2-dropdown .select2-search__field").fill("octavia")
     expect(books.locator(".select2-results__option")).to_have_text(["Octavia E. Butler"])
@@ -100,5 +103,6 @@ def test_searching_a_list_needs_a_server(books, status):
 
 def test_signing_out_and_in(books):
     books.get_by_role("link", name="Logout").click()
+    books.wait_for_url("**/login/index.html")
     books.get_by_role("button", name="Login").click()
     expect(books).to_have_url(re.compile("/en/admin/index.html$"))
