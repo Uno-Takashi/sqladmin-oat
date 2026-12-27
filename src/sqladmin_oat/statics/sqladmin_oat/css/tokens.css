@@ -61,12 +61,7 @@
 }
 
 @layer base {
-  a {
+  a:is(*, :hover) {
     color: var(--tblr-link-color);
-
-    &:hover {
-      color: var(--tblr-link-color);
-      text-decoration: underline;
-    }
   }
 }
