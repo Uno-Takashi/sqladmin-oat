@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
   mode. The page behind a dialog of TinyMCE is darker, no longer white
 - The entries in the menus of the JSON editor are in one line and have no box in another colour
 - The focus on the button that closes a dialog or a message can be seen
+- Python 3.15 is supported
 
 ## 1.0.0 (2026-12-26)
 

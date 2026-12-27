@@ -39,10 +39,12 @@ publishes the same folder on [GitHub Pages](https://uno-takashi.github.io/sqladm
 |---|---|
 | `uv run pytest -m "not e2e"` | Without the browser |
 | `uv run pytest tests/e2e -n 4` | The browser tests in Chromium |
-| `E2E_BROWSER=firefox uv run pytest tests/e2e -n 4` | In another browser: `firefox` or `webkit`, the engine of Safari |
+| `E2E_BROWSER=firefox uv run pytest tests/e2e -n 3` | In another browser: `firefox` or `webkit`, the engine of Safari |
 | `uv run pytest -n0 -k name` | One test, without parallel processes, for debugging |
 | `uv run nox` | Every supported Python, the lowest version of sqladmin and the wheel, against the built package |
-| `uv run nox -s e2e` | The browser tests in all three browsers |
+| `uv run nox -s coverage` | One report of all versions that `nox` has run, in `build/coverage` |
+| `uv run nox -s e2e` | The browser tests in all three browsers, without the editors |
+| `uv run nox -s editors` | The tests of the editors, which come from the servers of others |
 | `uv run ruff check . && uv run ruff format --check .` | Style |
 
 The browser tests go through every state of the screenshots, light and dark, on a wide window and on a phone, and check
@@ -50,6 +52,9 @@ each with axe. A test fails when a page reports an error in the console.
 
 CI runs them in all three browsers. On your computer, start no more than four browsers at a time: with more, pages time
 out.
+
+CI runs the other tests on every supported Python, and fails when they reach less than 95 % of the lines and branches. The
+[report of `main`](https://uno-takashi.github.io/sqladmin-oat/coverage/) is published with the preview.
 
 CI also looks for keys and tokens in the whole history with [gitleaks](https://github.com/gitleaks/gitleaks). To check
 before a push, run it outside the container:
@@ -129,8 +134,7 @@ On GitHub, only the branch `main` may use the environment `pypi`. For trials, do
 
 1. Every pull request adds what users notice to `CHANGELOG.md`, under `## Unreleased`. This text becomes the notes of the
    release.
-2. Run `uv run nox -s tests lowest` in the container. CI has only the first and the last version of Python.
-3. When CI on `main` has passed, open *Actions*, *Release*, *Run workflow* on GitHub, and choose the next version:
+2. When CI on `main` has passed, open *Actions*, *Release*, *Run workflow* on GitHub, and choose the next version:
 
    | Choice | 1.2.3 becomes | For |
    |---|---|---|

@@ -33,6 +33,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Internet :: WWW/HTTP :: Site Management",
     "Typing :: Typed",
 ]
@@ -47,8 +48,7 @@ Issues = "https://github.com/Uno-Takashi/sqladmin-oat/issues"
 [dependency-groups]
 test = [
     # What the example uses: files, languages, a login.
-    "fastapi-storages>=0.5",
-    "pillow>=11",
+    "fastapi-storages[image]>=0.5",
     "sqladmin[full]",
     # The client for tests of Starlette; the second one needs Python 3.11.
     "httpx>=0.27; python_version < '3.11'",
@@ -56,11 +56,11 @@ test = [
     "pytest>=9",
     "pytest-cov>=7",
     "pytest-xdist>=3.8",
-    "uvicorn>=0.30",
 ]
 e2e = [
     "axe-playwright-python>=0.1.4",
     "playwright>=1.50",
+    "uvicorn>=0.30",
 ]
 dev = [
     { include-group = "test" },
@@ -68,6 +68,11 @@ dev = [
     "nox[uv]>=2025.5.1",
     "ruff>=0.12",
 ]
+
+# Their packages no longer have versions for Python 3.10.
+[tool.uv.dependency-groups]
+e2e = { requires-python = ">=3.11" }
+dev = { requires-python = ">=3.11" }
 
 [tool.hatch.version]
 path = "src/sqladmin_oat/__init__.py"
@@ -109,7 +114,7 @@ testpaths = ["tests"]
 # Parallel by default; use `-n0` to debug.
 addopts = ["-n", "auto", "--maxprocesses", "8", "--dist", "loadscope", "-ra", "--strict-markers", "--import-mode", "importlib"]
 filterwarnings = ["error", "ignore::ResourceWarning", "ignore:Using `httpx`"]
-markers = ["e2e: runs a real browser"]
+markers = ["e2e: runs a real browser", "cdn: loads an editor from the servers of others"]
 
 [tool.coverage.run]
 branch = true

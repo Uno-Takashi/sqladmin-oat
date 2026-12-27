@@ -96,6 +96,7 @@ npm --prefix frontend run check
 uv run pytest -m "not e2e"
 uv run nox -s tests lowest package
 uv run nox -s e2e
+uv run nox -s editors
 ```
 
 ## 7. New versions of sqladmin and Python (`feat/sqladmin-X.Y`, `feat/python-X.Y`)
