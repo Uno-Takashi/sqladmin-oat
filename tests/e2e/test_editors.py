@@ -12,6 +12,7 @@ PARTS = {
     "JSON, menu": ([".jsoneditor-modes button"], ".jsoneditor-contextmenu .jsoneditor-menu"),
     "JSON, sort": ([".jsoneditor-sort"], ".jsoneditor-modal"),
     "JSON, transform": ([".jsoneditor-transform"], ".jsoneditor-modal"),
+    "Summernote, dialog": ([".note-toolbar button:has(.note-icon-link)"], ".note-modal .modal-content"),
 }
 # 0 is black, 1 is white. What has no background shows the one behind it.
 BRIGHTNESS = """(elements) => elements.map((element) => {
@@ -83,6 +84,36 @@ def test_the_entries_of_a_menu_are_in_a_line(opened):
     assert set(colours) == {"rgba(0, 0, 0, 0)"}
 
 
+def test_the_dialog_of_summernote_looks_like_the_others(opened):
+    page = opened("Summernote, dialog")
+    dialog = page.locator(".note-modal:visible")
+    background = "(control) => getComputedStyle(control).backgroundColor"
+    page.evaluate("document.querySelector('main').insertAdjacentHTML('beforeend', '<a class=\"btn btn-primary\">')")
+    assert dialog.locator(".btn-primary").evaluate(background) == page.locator("main > .btn").evaluate(background)
+    assert dialog.locator(".close").evaluate(background) == "rgba(0, 0, 0, 0)"
+    box, label = (dialog.locator(f".form-check-{part}").first.bounding_box() for part in ("input", "label"))
+    assert label["height"] < 2 * box["height"]
+
+
+def test_the_icons_of_ckeditor_have_their_size(goto, cdn):
+    page = goto("note/edit/1")
+    page.set_viewport_size({"width": 1100, "height": 800})
+    page.wait_for_selector(".ck-dropdown__arrow")
+    for icon, size in ((".ck-button__icon", "--ck-icon-size"), (".ck-dropdown__arrow", "--ck-dropdown-arrow-size")):
+        widths = page.locator(f".ck-toolbar__items {icon}:visible").evaluate_all(
+            """(icons, size) => {
+                const own = document.createElement('div');
+                own.style = `position: absolute; width: var(${size})`;
+                own.style.fontSize = getComputedStyle(icons[0]).fontSize;
+                icons[0].parentElement.append(own);
+                return [own, ...icons].map((element) => Math.round(element.getBoundingClientRect().width));
+            }""",
+            size,
+        )
+        assert len(widths) > 1
+        assert len(set(widths)) == 1, widths
+
+
 # Where one writes, and the bars of the editors
 SURFACES = [".tox-menubar", ".tox-statusbar", ".ck-toolbar", ".ql-toolbar", ".note-toolbar"]
 TEXTS = [
@@ -93,6 +124,7 @@ TEXTS = [
     ".ql-editor",
     ".note-editable",
     ".jsoneditor-tree",
+    ".jsoneditor-search input",
 ]
 # The text in TinyMCE is in a document of its own.
 FRAME = """(area) => [area, area.querySelector('iframe').contentDocument.body].map((element) => {
