@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/), the versions
 [Semantic Versioning](https://semver.org/). Only a major version changes what the
 [public interface](https://github.com/Uno-Takashi/sqladmin-oat/blob/main/specs/001-oat-theme/contracts/public-api.md) promises.
 
+## Unreleased
+
+- The icon `users`, also `fa-users`, has the new drawing of Lucide 1.98: two whole persons
+
 ## 1.1.0 (2026-12-27)
 
 - The links and buttons on the page of a record can be clicked. A closed dialog was above them, so only the keyboard worked
